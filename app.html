@@ -6,10 +6,22 @@
 </style><style>
 [hidden]{display:none!important}#practice{background:linear-gradient(150deg,#302247,#15101f 70%)}progress{width:100%;height:10px;accent-color:#89edcf;margin:10px 0 15px}
 #choices{display:grid;gap:9px}#choices button{text-align:left;border:1px solid #594678;background:#211932}#choices button:hover{border-color:#bca3ff}#choices button.retry{border-color:#ffa491}#practice h2{font-size:19px;line-height:1.4}#why{color:#b4f6df}#practice small{display:block;margin-top:14px}#practice a{margin:0 0 10px}#teaser{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(120deg,#211836,#392458);padding:14px 18px;border-radius:16px;margin-bottom:14px;width:100%;text-align:left}#badge{white-space:nowrap;color:#bafbe8}
+</style><style>
+nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2px}
+#identity{background:radial-gradient(ellipse at 95% -30%,#6146a1,transparent 70%),#1a142a}
+#identity h2{overflow-wrap:anywhere;font-size:25px;margin:6px 0}
+#identity input{margin:8px 0 14px}
+#identity progress{height:12px}
+#awards{display:grid;gap:10px;margin:12px 0 20px}
+.medal{display:flex;align-items:center;gap:14px;padding:15px;background:#14111f;border:1px solid #332a48;border-radius:18px}
+.medal i{width:46px;height:46px;flex:none;border-radius:16px;font:26px/46px system-ui;text-align:center;background:#292339;color:#b6aeca}
+.medal.won{border-color:#385954;background:linear-gradient(110deg,#16292b,#14111f)}
+.won i{background:#acf3d9;color:#0d3333}.won small{color:#acf3d9}
+.medal small{display:block}#resultProfile{margin:8px 0}#profile h3{margin-bottom:6px}
 </style></head><body><main>
 <header><img src="AURX.png" alt="" width="44" height="44"><b>AUREX</b><button id="lang">RU</button></header>
-<nav><button data-tab="market" data-ru="Рынок">Market</button><button data-tab="check" data-ru="Сверка">Verify</button><button data-tab="learn" data-ru="Уроки">Learn</button></nav>
-<section id="market"><button id="teaser"><span data-ru="Три задачи о Solana">Three Solana challenges</span><span id="badge"></span></button>
+<nav><button data-tab="market" data-ru="Рынок">Market</button><button data-tab="check" data-ru="Сверка">Verify</button><button data-tab="learn" data-ru="Уроки">Learn</button><button data-tab="profile" data-ru="Профиль">Profile</button></nav>
+<section id="market"><button id="teaser"><span data-ru="Шесть задач о Solana">Six Solana challenges</span><span id="badge"></span></button>
 <article class="hero"><small>AURX / USD　·　Solana</small><h1 id="price">—</h1><span id="change">—</span> <small data-ru="за 24 часа">over 24h</small></article>
 <div class="grid"><div><small data-ru="Ликвидность">Liquidity</small><b id="liq">—</b></div><div><small data-ru="Объём за 24 ч">24h volume</small><b id="volume">—</b></div></div>
 <article><h2 data-ru="Данные пула">Pool data</h2><small>Raydium · GeckoTerminal</small><p id="status" role="status"></p><div class="row"><button class="primary" id="refresh" data-ru="Обновить">Refresh</button><a id="chart" href="https://www.geckoterminal.com/solana/pools/4AJ3WYnVDcAUXAeNqWdouqLdhQks1aaMNDA26w6w7TgR" data-ru="График ↗">Chart ↗</a></div></article>
@@ -18,15 +30,24 @@
 <section id="check" hidden><article><h2 data-ru="Адрес токена AURX">AURX mint address</h2><code id="mint">aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL</code><div class="row"><button class="primary" id="copy" data-ru="Копировать">Copy mint</button><a href="https://solscan.io/token/aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL">Solscan ↗</a></div></article>
 <article><label for="candidate" data-ru="Вставьте публичный адрес токена Solana">Paste a public Solana token mint</label><input id="candidate" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="64" placeholder="Mint"><p role="status" id="feedback"></p><small data-ru="Сверка происходит на устройстве. Совпадение адреса не гарантирует безопасность сделки. Никогда не вводите секретные ключи.">Compared locally. A match does not guarantee a safe transaction. Never enter private keys.</small></article></section>
 <section id="learn" hidden><article id="practice"><div class="row"><b data-ru="Практика">Practice</b><b id="score"></b></div>
-<progress id="meter" max="3" aria-label="Progress"></progress><h2 id="question" aria-live="polite"></h2>
+<progress id="meter" max="6" aria-label="Progress"></progress><h2 id="question" aria-live="polite"></h2>
 <div id="choices"></div><p id="why" role="status"></p>
 <button id="next" class="primary" hidden></button>
-<div id="finish" hidden><a id="share" class="primary" href="https://t.me/share/url" data-ru="Поделиться в Telegram ↗">Share on Telegram ↗</a> <button id="restart" data-ru="Пройти ещё раз">Try again</button></div>
-<small id="storageNote"></small></article><h2 data-ru="Solana за три урока">Solana in three lessons</h2>
+<div id="finish" hidden><button id="resultProfile" data-ru="Мои достижения →">My achievements →</button><br><a id="share" class="primary" href="https://t.me/share/url" data-ru="Поделиться в Telegram ↗">Share on Telegram ↗</a> <button id="restart" data-ru="Пройти ещё раз">Try again</button></div>
+<small id="storageNote"></small></article><h2 data-ru="Solana за шесть уроков">Solana in six lessons</h2>
 <details open><summary data-ru="01　Как отличить токены">01　Identifying a token</summary><p data-ru="Названия и тикеры могут повторяться. Скопируйте адрес mint из обозревателя и сравните все символы во вкладке «Сверка». Регистр важен.">Names and symbols can repeat. Copy the mint from an explorer and use Verify to compare every character. Capitalization matters.</p></details>
 <details><summary data-ru="02　Как прочитать транзакцию">02　Reading a transaction</summary><p data-ru="Найдите подпись транзакции в Solscan. Сначала проверьте статус, затем получателя, mint и изменение баланса. Комиссия в SOL указана отдельно.">Look up the signature on Solscan. Check the status, recipient, mint and balance changes. The network fee is shown separately in SOL.</p></details>
-<details><summary data-ru="03　Зачем нужна ликвидность">03　Understanding liquidity</summary><p data-ru="Пул содержит запасы двух активов. Чем больше доля обмена относительно запасов пула, тем сильнее может измениться цена. Объём за сутки отражает прошлые сделки.">A pool holds reserves of two assets. A swap that is large relative to the reserves can move the price substantially. Daily volume measures past trading activity.</p></details>
-</section>
+<details><summary data-ru="03　Зачем нужна ликвидность">03　Understanding liquidity</summary><p data-ru="Пул содержит запасы двух активов. Чем больше доля обмена относительно запасов пула, тем сильнее может измениться цена. Объём за сутки отражает прошлые сделки.">A pool holds reserves of two assets. A swap that is large relative to the reserves can move the price substantially. Daily volume measures past trading activity.</p></details><details><summary data-ru="04　Цена и обмен">04　Price and execution</summary><p data-ru="Обмен меняет резервы. Средняя цена сделки может отличаться от цены на графике. На результат влияют и комиссии.">A swap changes the reserves. Its average price may differ from the chart, and fees also affect the result.</p></details>
+<details><summary data-ru="05　Что означает листинг">05　What a listing means</summary><p data-ru="Получение заявки означает только доставку. Появление в каталоге и начало торгов на бирже — разные события.">Receipt only confirms delivery. A directory entry and the opening of trading on an exchange are separate events.</p></details>
+<details><summary data-ru="06　Защита кошелька">06　Protecting your wallet</summary><p data-ru="Никому не сообщайте слова восстановления. В AUREX Learn выдаются только местные значки. Кошелёк и подпись не нужны.">Keep recovery words private. AUREX Learn awards local badges only. No wallet or signature is required.</p></details></section><section id="profile" hidden>
+<article id="identity"><small>AUREX　/　LEARN</small><h2 id="displayName"></h2>
+<div class="row"><b id="personalBest"></b><button id="editName" data-ru="Изменить имя">Edit name</button></div>
+<form id="nicknameForm" hidden><label for="nickname" data-ru="Псевдоним на этом устройстве">Nickname on this device</label>
+<input id="nickname" maxlength="24" autocomplete="off"><button class="primary" data-ru="Сохранить">Save</button> <button type="button" id="cancelName" data-ru="Отмена">Cancel</button></form>
+<progress id="bestBar" max="6" aria-label="Best"></progress>
+<button class="primary" id="resume"></button></article>
+<h3 data-ru="Достижения">Achievements</h3><div id="awards"></div>
+<small id="privacy"></small></section>
 <footer><a href="./" data-ru="Сайт ↗">Website ↗</a><a href="https://t.me/AUREX_Ecosystem">Telegram ↗</a><a href="https://x.com/AUREX_Ecosyste">X ↗</a><a href="https://t.me/AUREX_Ecosystem_bot" data-ru="Поддержка ↗">Support ↗</a><p data-ru="Кошелёк не требуется. Ликвидность может быть низкой. Возможна полная потеря средств.">No wallet required. Liquidity may be low. You can lose your entire investment.</p></footer></main>
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <script>
@@ -81,29 +102,59 @@ const tasks=[
 [['$200','$200'],['$220','$220'],['$20','$20']],2,
 ['Daily volume adds up past swaps. Liquidity measures the value currently in the pool.','Объём за сутки складывается из прошлых обменов. Ликвидность показывает текущую стоимость активов в пуле.']]
 ];
+tasks.push(...[[["A chart shows $2 per token. Does selling 50 tokens guarantee $100?","На графике цена токена 2 доллара. Можно ли гарантированно получить 100 долларов за 50 токенов?"],[["Yes, always","Да, всегда"],["No, the pool price can move","Нет, цена в пуле может измениться"],["Yes, if the chart is live","Да, если график обновляется"]],1,["A swap changes the reserves. Its average price may differ from the chart, and fees also affect the result.","Обмен меняет резервы. Средняя цена сделки может отличаться от цены на графике. На результат влияют и комиссии."]],[["A project submitted a listing application. The directory confirmed receipt. What is confirmed?","Проект отправил заявку на листинг. Каталог подтвердил получение. Что известно точно?"],[["Trading has started","Торги начались"],["The application is approved","Заявку одобрили"],["The application arrived","Заявка получена"]],2,["Receipt only confirms delivery. A directory entry and the opening of trading on an exchange are separate events.","Получение заявки означает только доставку. Появление в каталоге и начало торгов на бирже — разные события."]],[["You finish the quiz. A stranger offers a prize and asks for your recovery phrase. What do you do?","Вы прошли тест. Незнакомец обещает приз и просит фразу восстановления. Как поступить?"],[["Stop and report the message","Прекратить разговор и пожаловаться"],["Send half of the phrase","Отправить половину фразы"],["Send a screenshot","Отправить снимок экрана"]],0,["Keep recovery words private. AUREX Learn awards local badges only. No wallet or signature is required.","Никому не сообщайте слова восстановления. В AUREX Learn выдаются только местные значки. Кошелёк и подпись не нужны."]]]);
 const key='aurx.practice.v1';
 let completed=0,local=true,review=false,miss=false;
 try{const n=Number(localStorage.getItem(key));if(Number.isInteger(n)&&n>=0&&n<=tasks.length)completed=n}catch{local=false}
-function persist(){try{localStorage.setItem(key,String(completed))}catch{local=false}}
-function practice(){
+
+const badges=[[1,'◇','First step','Первый шаг'],[3,'✧','Solana basics','Основы Solana'],[6,'✦','Course complete','Курс пройден']];
+let best=completed,alias='';
+try{
+const stored=Number(localStorage.getItem('aurx.best'));
+if(Number.isInteger(stored)&&stored<=tasks.length)best=Math.max(stored,best);
+alias=(localStorage.getItem('aurx.nickname')||'').slice(0,24);
+localStorage.setItem('aurx.best',String(best))
+}catch{local=false}
+function renderProfile(){
+$('displayName').textContent=alias||t('My profile','Мой профиль');
+$('personalBest').textContent=t('Best','Рекорд')+' · '+best+' / '+tasks.length;
+$('bestBar').value=best;
+$('resume').textContent=completed===tasks.length?t('View results','Результаты'):t('Go to practice','К заданиям')+' · '+completed+' / '+tasks.length;
+$('privacy').textContent=local?t('Your nickname, progress and badges stay in this browser. Clearing site data resets them. Badges have no monetary value.','Имя, прогресс и значки хранятся в этом браузере. Очистка данных сайта удалит их. Значки не имеют денежной стоимости.'):t('Storage unavailable. Changes last for this session only.','Хранилище недоступно. Изменения действуют до перезагрузки.');
+$('awards').replaceChildren();
+for(const [at,icon,en,r] of badges){
+const won=best>=at,box=document.createElement('div'),symbol=document.createElement('i'),body=document.createElement('div'),name=document.createElement('b'),note=document.createElement('small');
+box.className='medal'+(won?' won':'');symbol.textContent=icon;name.textContent=t(en,r);
+note.textContent=(won?t('Earned','Получено'):t('Goal','Цель'))+' · '+at+' / '+tasks.length;
+body.append(name,note);box.append(symbol,body);$('awards').append(box)
+}
+}
+$('editName').onclick=()=>{$('nicknameForm').hidden=false;$('nickname').value=alias;$('nickname').focus()};
+$('cancelName').onclick=()=>{$('nicknameForm').hidden=true};
+$('nicknameForm').onsubmit=e=>{e.preventDefault();alias=$('nickname').value.trim();try{localStorage.setItem('aurx.nickname',alias)}catch{local=false}$('nicknameForm').hidden=true;renderProfile()};
+$('resume').onclick=()=>{show('learn');window.scrollTo(0,0)};
+$('resultProfile').onclick=()=>{show('profile');window.scrollTo(0,0)};
+
+function persist(){best=Math.max(completed,best);try{localStorage.setItem("aurx.best",String(best))}catch{local=false}try{localStorage.setItem(key,String(completed))}catch{local=false}}
+function practice(){renderProfile();
 const done=completed===tasks.length&&!review;
 const q=tasks[completed-(review?1:0)];
 $('score').textContent=completed+' / '+tasks.length;
-$('badge').textContent=completed+' / 3 →';
+$('badge').textContent=completed+' / '+tasks.length+' →';
 $('meter').value=completed;
 $('choices').replaceChildren();
 $('finish').hidden=!done;
 $('next').hidden=!review;
-$('next').textContent=completed===3?t('See result','Результат'):t('Next question','Следующий вопрос');
-$('question').textContent=done?t('All three challenges complete','Все три задания пройдены'):t(...q[0]);
+$('next').textContent=completed===tasks.length?t('See result','Результат'):t('Next question','Следующий вопрос');
+$('question').textContent=done?t('All six challenges complete','Все шесть задания пройдены'):t(...q[0]);
 $('storageNote').textContent=local?t('Progress is saved in this browser only.','Прогресс хранится только в этом браузере.'):t('Progress lasts until you close or reload this page.','Прогресс доступен до закрытия или перезагрузки страницы.');
 $('why').textContent=done?t('You can now check a mint, interpret a failed transaction and distinguish liquidity from volume.','Вы разобрались, как сверить адрес, прочитать статус транзакции и отличить ликвидность от объёма торгов.'):review?t('Correct. ','Верно. ')+t(...q[3]):miss?t('Try again. Check the lessons below.','Попробуйте ещё раз. Загляните в уроки ниже.'):'';
-$('share').href='https://t.me/share/url?url='+encodeURIComponent('https://mildexxxx.github.io/aurex/app.html?tab=learn')+'&text='+encodeURIComponent(t('Can you solve three Solana challenges?','Сможете решить три задачи о Solana?'));
+$('share').href='https://t.me/share/url?url='+encodeURIComponent('https://mildexxxx.github.io/aurex/app.html?tab=learn')+'&text='+encodeURIComponent(t('Can you solve six Solana challenges?','Сможете решить шесть задач о Solana?'));
 if(!done&&!review)q[1].forEach((label,i)=>{const b=document.createElement('button');b.textContent=t(...label);b.onclick=()=>{if(i!==q[2]){miss=true;b.classList.add('retry');$('why').textContent=t('Try again. Check the lessons below.','Попробуйте ещё раз. Загляните в уроки ниже.');return}completed++;review=true;miss=false;persist();practice();$('next').focus({preventScroll:true})};$('choices').append(b)})
 }
 $('next').onclick=()=>{review=false;practice()};
 $('restart').onclick=()=>{completed=0;persist();practice()};
 $('teaser').onclick=()=>{show('learn');window.scrollTo(0,0)};
 $('lang').addEventListener('click',practice);
-practice();if(new URLSearchParams(location.search).get('tab')==='learn')show('learn');
+practice();const initial=new URLSearchParams(location.search).get('tab');if(['learn','profile','check'].includes(initial))show(initial);
 </script></body></html>
