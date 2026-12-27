@@ -57,7 +57,7 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 #trialScore{width:100%;accent-color:#8aebce}
 #trialBox button,#memberCard button{margin:4px 0}
 #trialResult{border-left:3px solid #a78bfa;padding-left:12px}
-</style></head><body><main>
+</style><style>#season{scroll-margin-top:84px;background:linear-gradient(140deg,#30274c,#15111f 75%)}#seasonAnswers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#seasonAnswers button{min-width:0;padding:12px 3px}#seasonAnswers .hit,#seasonStats{background:#193b36;color:#a3ffda;opacity:1}#seasonStats{margin-top:15px;border-radius:12px;padding:12px}#seasonAnswers .miss{outline:1px solid salmon}#seasonRows .row{padding:10px 0;border-bottom:1px solid #443958}#seasonTop summary{cursor:pointer}</style></head><body><main>
 <header><img src="AURX.png" alt="" width="44" height="44"><b>AUREX</b><span id="version">2.0</span><button id="lang">RU</button></header>
 <nav><button data-tab="market" data-ru="Рынок">Market</button><button data-tab="check" data-ru="Сверка">Verify</button><button data-tab="learn" data-ru="Уроки">Learn</button><button data-tab="profile" data-ru="Профиль">Profile</button></nav>
 <section id="market"><button id="clubGo"></button><button id="todayGo"><span data-ru="Задача дня">Daily challenge</span><span id="todayXp"></span></button><button id="teaser"><span data-ru="Шесть задач о Solana">Six Solana challenges</span><span id="badge"></span></button>
@@ -76,6 +76,18 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <p id="dailyMsg" role="status"></p><small id="dailyTime"></small>
 <a id="invite" href="https://t.me/share/url" data-ru="Пригласить друга в Telegram ↗">Invite a friend on Telegram ↗</a>
 <button id="courseLink" data-ru="К заданиям курса ↓">Go to course ↓</button>
+</article><article id="season">
+<div class="row"><b class="kicker" data-ru="Сезон месяца">Monthly season</b><b id="monthTitle"></b></div>
+<h2 id="seasonQuestion"></h2>
+<div id="seasonAnswers"></div>
+<p id="seasonHint" role="status"></p>
+<small data-ru="Один балл в день. Новая задача в 00:00 МСК. Пропуск прерывает серию, но баллы сохраняются до конца месяца.">One point a day. New puzzle at midnight Moscow time. Missing a day breaks the streak. Points last until month end.</small>
+<div id="seasonStats" hidden></div>
+<p data-ru="Участие добровольное. После зачёта сервер хранит даты решений за сезон, а в рейтинге видны псевдоним и баллы. Баллы не дают права на токены.">Joining is optional. Submitting stores solved dates for the season and shows your alias and points on the board. Points do not qualify you for tokens.</p>
+<a id="seasonBot" href="https://t.me/AUREX_Ecosystem_bot" data-ru="Открыть бота для участия ↗">Open bot to participate ↗</a>
+<button id="seasonAction" class="primary" hidden></button>
+<p id="seasonNotice" role="status"></p>
+<details id="seasonTop" hidden><summary data-ru="Рейтинг месяца · Топ-20">Monthly leaderboard · Top 20</summary><div id="seasonRows"></div></details>
 </article><article id="practice"><div class="row"><b data-ru="Практика">Practice</b><b id="score"></b></div>
 <progress id="meter" max="6" aria-label="Progress"></progress><h2 id="question" aria-live="polite"></h2>
 <div id="choices"></div><p id="why" role="status"></p>
@@ -93,7 +105,7 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <p id="memberNext"></p>
 <a id="memberBot" href="https://t.me/AUREX_Ecosystem_bot" data-ru="Открыть бота ↗">Open bot ↗</a>
 <button id="memberBoard" class="primary" hidden data-ru="К рейтингу">Go to leaderboard</button>
-<button id="memberDemo" data-ru="Симулятор аирдропа">Airdrop simulator</button>
+<button id="goSeason" data-ru="Задача сезона">Season puzzle</button> <button id="memberDemo" data-ru="Симулятор аирдропа">Airdrop simulator</button>
 </article>
 <article id="missions">
 <div class="row"><b class="kicker" data-ru="Практика">Practice</b><b id="stepsTotal"></b></div>
@@ -323,7 +335,7 @@ function renderDaily(){
  $('awards').append(el)
  }
 }
-function checkDate(){if(moscowDay()!==shownDay){tried=-1;renderProfile()}}
+function checkDate(){if(moscowDay()!==shownDay){tried=-1;renderProfile();renderSeason()}}
 setInterval(checkDate,15000);document.addEventListener('visibilitychange',checkDate);
 window.addEventListener('storage',e=>{if(e.key===dayKey){wins=readDays();renderProfile()}});
 
@@ -438,6 +450,7 @@ function setupClub(){
  window.addEventListener('hashchange',()=>{if(/^#(ref|for)=/.test(location.hash))location.reload()});
  draw();
  if(reply)jump('profile','friends');
+ if(initial==='season')jump('learn','season');
  if(initial==='airdrop')jump('profile','dropInfo');
  if(initial==='missions')jump('profile','missions');
  return draw
@@ -502,7 +515,62 @@ function memberView(){
  $('memberNext').textContent=!sdk?t('Open AUREX from the bot menu in Telegram to see your leaderboard rank.','Откройте AUREX в меню бота Telegram, чтобы увидеть ранг в рейтинге.'):remoteState==='busy'?t('Checking score…','Проверяем результат…'):remoteState==='error'?t('Score unavailable. Refresh the leaderboard.','Результат недоступен. Обновите рейтинг.'):!signed?t('Sign in below to view your rank.','Для просмотра ранга войдите через Telegram в разделе рейтинга.'):!active?t('Start from question 1 and post your score to join.','Начните с первого вопроса и опубликуйте результат в рейтинге.'):rank===3?t('Course complete. You reached the highest rank.','Курс пройден. Вы получили высший ранг.'):t('Next rank','Следующий ранг')+' · '+tierName(rank+1)+' — '+[1,3,6][rank]+'/6. '+t('Post your improved score to advance.','Обновите результат в рейтинге.');
  previewTrial()
 }
+let seasonData=null,pickDay=-1,pick=-1,seasonError=false;
+function seasonRound(day){
+ const a=4+Math.floor(day/7)%17,b=day%5+2;
+ return [
+ [t('Each lesson has '+b+' questions. How many in '+a+' lessons?',a+' уроков по '+b+' вопроса. Сколько вопросов всего?'),a*b,a+b,a*b+b],
+ [t('You have '+a+' XP. How much more to reach 50?','У вас '+a+' XP. Сколько ещё нужно до 50?'),50-a,50+a,49-a],
+ [t('A sample pool holds '+a+' USD on each side. Total value in USD?','В учебном пуле по '+a+' долларов с каждой стороны. Сколько долларов всего?'),a*2,a,a*3],
+ [t('Two of '+a+' replies repeat earlier entries. How many are unique?','Из '+a+' ответов два повторяют предыдущие. Сколько уникальных?'),a-2,a,a-1],
+ [t('A point per solved day. You solve '+a+' days, skip one, then solve two more this month. Total?','По баллу за день. За месяц вы решили '+a+' задач, пропустили день и решили ещё две. Сколько баллов?'),a+2,2,a+1],
+ [t('A lesson takes '+b+' minutes. How many minutes for '+a+' lessons and one 5-minute break?','Урок длится '+b+' мин. Сколько минут займут '+a+' уроков с одним перерывом на 5 минут?'),a*b+5,a*b,a*b+10],
+ [t('You solved '+a+' days in a row, missed yesterday and solved today. Current streak?','Вы решали задачи '+a+' дней подряд, вчера пропустили, сегодня решили. Сколько дней в текущей серии?'),1,a+1,0]
+ ][day%7]
+}
+function renderSeason(){
+ const day=moscowDay(),q=seasonRound(day),right=(day+Math.floor(day/7))%3;
+ const data=seasonData?.day===day?seasonData:null,busy=remoteState==='busy';
+ if(pickDay!==day){pickDay=day;pick=-1;seasonError=false}
+ const solved=pick===right||data?.done;
+ $('monthTitle').textContent=new Date(day*dayMs).toLocaleDateString(ru?'ru-RU':'en-US',{month:'long',year:'numeric',timeZone:'UTC'});
+ $('seasonQuestion').textContent=q[0];
+ $('seasonAnswers').replaceChildren();
+ for(let i=0;i<3;i++){
+ const el=document.createElement('button');el.textContent=q[1+(i-right+3)%3];
+ el.disabled=!!solved||busy;
+ if(solved&&i===right)el.className='hit';else if(!solved&&pick===i)el.className='miss';
+ el.onclick=()=>{if(day===moscowDay())pick=i;renderSeason()};
+ $('seasonAnswers').append(el)
+ }
+ $('seasonHint').textContent=data?.done?t('✓ Today’s point recorded','✓ Балл за сегодня засчитан'):solved?t('Correct!','Верно!'):pick>=0?t('Try again','Попробуйте ещё раз'):'';
+ $('seasonBot').hidden=!!sdk;
+ const btn=$('seasonAction');
+ btn.hidden=!sdk;btn.disabled=busy;
+ btn.textContent=!signed?t('Sign in to see standings','Войти и посмотреть рейтинг'):!record?t('Join the course leaderboard','Вступить в рейтинг курса'):data&&!data.done&&solved&&!seasonError?t('Submit today’s point','Зачесть балл за сегодня'):t('Refresh standings','Обновить рейтинг');
+ $('seasonNotice').textContent=busy?t('Checking…','Проверяем…'):seasonError||remoteState==='error'?t('Refresh the standings to check your result. If needed, reopen Telegram.','Обновите рейтинг, чтобы проверить результат. При необходимости заново откройте приложение в Telegram.'):'';
+ $('seasonStats').hidden=!data;
+ $('seasonTop').hidden=!data;
+ $('seasonRows').replaceChildren();
+ if(!data)return;
+ $('seasonStats').textContent=t('Points ','Баллы ')+data.points+t(' · Streak ',' · Серия ')+data.streak+t(' · Rank ',' · Место ')+(data.place||'—');
+ if(!data.rows.length)$('seasonRows').textContent=t('No scores yet','Результатов пока нет');
+ for(const row of data.rows){
+ const line=document.createElement('div');line.className='row';
+ const points=document.createElement('b');points.textContent=row.points;
+ line.append((1+data.rows.findIndex(r=>r.points===row.points))+'. '+row.name,points);
+ if(row.name===record?.name)line.style.color='#89edcf';
+ $('seasonRows').append(line)
+ }
+}
+$('seasonAction').onclick=()=>{
+ if(signed&&!record){show('profile');$('board').scrollIntoView();return}
+ const today=moscowDay();
+ account(!seasonError&&record&&seasonData?.day===today&&!seasonData.done&&pickDay===today&&pick===(today+Math.floor(today/7))%3?'season':'read')
+};
+$('goSeason').onclick=()=>{show('learn');$('season').scrollIntoView()};
 function updateCloud(){
+ renderSeason();
  memberView();
  $('refPanel').hidden=refVersion!==2||!signed;
  $('refReady').hidden=!(record?.score>=3);
@@ -560,16 +628,16 @@ async function account(action){
  if(!sdk||!endpoint||remoteState==='busy')return;
  remoteState='busy';updateCloud();
  try{
- const response=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),body:JSON.stringify({action,code:action==='refer'?$('friendCode').value.trim().toUpperCase():undefined,auth:sdk.initData,answers:action==='publish'?sessionScore:undefined})});
+ const response=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),body:JSON.stringify({action,day:action==='season'?pickDay:undefined,choice:action==='season'?pick:undefined,code:action==='refer'?$('friendCode').value.trim().toUpperCase():undefined,auth:sdk.initData,answers:action==='publish'?sessionScore:undefined})});
  if(action==='refer'&&[409,422].includes(response.status)){
  remoteState='ok';refNote=t('Code not applied. Check the code, make sure the inviter joined earlier and refresh the ranking.','Код не применён. Проверьте код, убедитесь, что пригласивший вступил раньше, и обновите рейтинг.');return
  }
  if(!response.ok)throw Error();
- const d=await response.json();refVersion=d.version;record=d.me;
+ const d=await response.json();refVersion=d.version;record=d.me;seasonData=d.season||null;seasonError=false;
  if(action==='leave')$('trialScore').value=0;
  if(action==='leave'||record?.linked)$('friendCode').value='';
  ranking=d.rows||[];signed=true;remoteState='ok'
- }catch{remoteState='error'}finally{updateCloud()}
+ }catch{seasonError=true;remoteState='error'}finally{updateCloud()}
 }
 $('fresh').onclick=()=>{review=false;miss=false;$('restart').click();$('resume').click()};$('sync').onclick=syncNow;
 $('signIn').onclick=()=>account('read');
