@@ -116,6 +116,19 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <div id="signed" hidden>
 <button id="fresh" data-ru="Начать с первого вопроса">Start from question 1</button> <button id="publishScore" class="primary"></button>
 <button id="leaveBoard" data-ru="Выйти из рейтинга">Leave leaderboard</button>
+<section id="refPanel" hidden style="border-block:1px solid #393149;padding:16px 0;margin:18px 0">
+<h3 data-ru="Приглашения в рейтинг">Leaderboard invites</h3>
+<p data-ru="Вступите в рейтинг и опубликуйте результат от 3 из 6. Ваш псевдоним станет кодом приглашения.">Join the board and post a score of at least 3/6. Your alias becomes your invite code.</p>
+<div id="refReady" hidden>
+<div class="row" style="flex-wrap:wrap"><strong id="myCode"></strong><span id="myCount"></span></div>
+<button id="copyBoardInvite" data-ru="Скопировать приглашение">Copy invitation</button>
+<p data-ru="Учитываются участники, которые вступили позже вас, набрали минимум 3/6 и ввели ваш код. Счётчик виден только вам. Выход из рейтинга удаляет ваш результат и аннулирует ваш код.">Only newer members who post 3/6 or more and enter your code count. Your count is private. Leaving removes your score and retires your code.</p>
+<div id="refEntry" hidden>
+<label for="friendCode" data-ru="Кто вас пригласил? Один код на время участия. Сервер сохранит связь между псевдонимами.">Who invited you? One code per membership. The server will store the link between aliases.</label>
+<input id="friendCode" autocomplete="off" spellcheck="false" placeholder="AURX-XXXXXXXXXX" maxlength="24" style="display:block;width:100%;box-sizing:border-box;border:1px solid #71658a;background:#171323;color:white;border-radius:12px;padding:12px;margin:12px 0;font-size:16px">
+<button id="applyCode" data-ru="Подтвердить код">Confirm code</button></div>
+<p id="refStatus" role="status"></p>
+</div></section>
 <div id="rankRows"></div>
 </div></article><h3 data-ru="Достижения">Achievements</h3><div id="awards"></div>
 <small id="privacy"></small></section>
@@ -419,7 +432,23 @@ const endpoint='https://aurex-learn-aurx.netlify.app/.netlify/functions/learn';
 const cloudKey='aurx_learn_best_v1';
 let sdk=null,cloudValue=null,cloudState='idle',autoSync=false,inFlight=false;
 let sessionScore=[],signed=false,record=null,ranking=[],remoteState='';
+let refVersion=0,refNote='';
+$('applyCode').onclick=()=>account('refer');
+$('copyBoardInvite').onclick=async()=>{
+ if(!record)return;
+ const code=record.name;
+ const invite=t('Open AUREX in the bot menu → Profile → join the leaderboard with 3/6 or more. Enter my code ','Открой AUREX в меню бота → Профиль → вступи в рейтинг с результатом от 3/6. Введи мой код ')+code+'\nhttps://t.me/AUREX_Ecosystem_bot';
+ try{await navigator.clipboard.writeText(invite);refNote=t('Invitation copied','Приглашение скопировано')}catch{refNote=invite}
+ updateCloud()
+};
 function updateCloud(){
+ $('refPanel').hidden=refVersion!==2||!signed;
+ $('refReady').hidden=!(record?.score>=3);
+ $('myCode').textContent=record?.name||'';
+ $('myCount').textContent=t('Invited','Приглашено')+' · '+(record?.invites||0);
+ $('refEntry').hidden=!record?.eligible||record?.linked;
+ $('applyCode').disabled=$('friendCode').disabled=$('copyBoardInvite').disabled=remoteState==='busy';
+ $('refStatus').textContent=refNote||(record?.linked?t('Invite registered','Приглашение засчитано'):'');
  $('sessionLabel').hidden=!sdk;
  $('sessionLabel').textContent=tgState==='ok'?t('✓ Telegram session verified','✓ Вход через Telegram подтверждён'):tgState==='pending'?t('Checking Telegram session…','Проверка входа…'):t('Session not verified. Reopen the app in an updated Telegram client.','Вход не подтверждён. Откройте приложение заново в обновлённом Telegram.');
  const canSync=!!sdk?.CloudStorage && sdk.isVersionAtLeast('6.9');
@@ -465,12 +494,18 @@ async function syncNow(){
  }catch{cloudState='error';autoSync=false}finally{inFlight=false;updateCloud()}
 }
 async function account(action){
+ refNote='';
  if(!sdk||!endpoint||remoteState==='busy')return;
  remoteState='busy';updateCloud();
  try{
- const response=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),body:JSON.stringify({action,auth:sdk.initData,answers:action==='publish'?sessionScore:undefined})});
+ const response=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),body:JSON.stringify({action,code:action==='refer'?$('friendCode').value.trim().toUpperCase():undefined,auth:sdk.initData,answers:action==='publish'?sessionScore:undefined})});
+ if(action==='refer'&&[409,422].includes(response.status)){
+ remoteState='ok';refNote=t('Code not applied. Check the code, make sure the inviter joined earlier and refresh the ranking.','Код не применён. Проверьте код, убедитесь, что пригласивший вступил раньше, и обновите рейтинг.');return
+ }
  if(!response.ok)throw Error();
- const d=await response.json();record=d.me;ranking=d.rows||[];signed=true;remoteState='ok'
+ const d=await response.json();refVersion=d.version;record=d.me;
+ if(action==='leave'||record?.linked)$('friendCode').value='';
+ ranking=d.rows||[];signed=true;remoteState='ok'
  }catch{remoteState='error'}finally{updateCloud()}
 }
 $('fresh').onclick=()=>{review=false;miss=false;$('restart').click();$('resume').click()};$('sync').onclick=syncNow;
