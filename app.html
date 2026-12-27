@@ -9,7 +9,7 @@
 <section id="market">
 <article class="hero"><small>AURX / USD　·　Solana</small><h1 id="price">—</h1><span id="change">—</span> <small data-ru="за 24 часа">over 24h</small></article>
 <div class="grid"><div><small data-ru="Ликвидность">Liquidity</small><b id="liq">—</b></div><div><small data-ru="Объём за 24 ч">24h volume</small><b id="volume">—</b></div></div>
-<article><h2 data-ru="Данные пула">Pool data</h2><small>Raydium · DEX Screener</small><p id="status" role="status"></p><div class="row"><button class="primary" id="refresh" data-ru="Обновить">Refresh</button><a id="chart" href="https://dexscreener.com/solana/aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL" data-ru="График ↗">Chart ↗</a></div></article>
+<article><h2 data-ru="Данные пула">Pool data</h2><small>Raydium · GeckoTerminal</small><p id="status" role="status"></p><div class="row"><button class="primary" id="refresh" data-ru="Обновить">Refresh</button><a id="chart" href="https://www.geckoterminal.com/solana/pools/4AJ3WYnVDcAUXAeNqWdouqLdhQks1aaMNDA26w6w7TgR" data-ru="График ↗">Chart ↗</a></div></article>
 <article><label for="qty" data-ru="Оценка стоимости · AURX">Value estimate · AURX</label><input type="text" id="qty" inputmode="decimal" maxlength="22" value="1000"><h2 id="value">—</h2><small data-ru="По цене пула, без комиссий и проскальзывания. Реальная сумма обмена может отличаться.">Based on the pool price before fees and slippage. Actual proceeds can differ.</small></article>
 </section>
 <section id="check" hidden><article><h2 data-ru="Адрес токена AURX">AURX mint address</h2><code id="mint">aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL</code><div class="row"><button class="primary" id="copy" data-ru="Копировать">Copy mint</button><a href="https://solscan.io/token/aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL">Solscan ↗</a></div></article>
@@ -47,13 +47,16 @@ async function refresh(){
 $('refresh').disabled=true;price=null;state='load';feedback();estimate();
 for(const id of ['price','liq','volume','change'])$(id).textContent='—';
 try{
-const res=await fetch('https://api.dexscreener.com/token-pairs/v1/solana/'+mint,{signal:AbortSignal.timeout(10000)});
-if(!res.ok)throw Error();
-const p=(await res.json()).filter(x=>x.chainId==='solana'&&x.baseToken?.address===mint&&x.dexId==='raydium').sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];
+
+const response=await fetch('https://api.geckoterminal.com/api/v2/networks/solana/tokens/'+mint+'/pools',{signal:AbortSignal.timeout(10000)});
+if(!response.ok)throw Error();
+const pool=(await response.json()).data.filter(x=>x.relationships?.base_token?.data?.id==='solana_'+mint&&x.relationships?.dex?.data?.id==='raydium').sort((a,b)=>Number(b.attributes.reserve_in_usd)-Number(a.attributes.reserve_in_usd))[0]?.attributes;
+if(!pool||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(pool.address))throw Error();
+const p={priceUsd:pool.base_token_price_usd,liquidity:{usd:pool.reserve_in_usd},volume:{h24:pool.volume_usd?.h24},priceChange:{h24:pool.price_change_percentage?.h24==null?null:Number(pool.price_change_percentage.h24)},pairAddress:pool.address,url:'https://www.geckoterminal.com/solana/pools/'+pool.address};
 if(!p||!(+p.priceUsd>0)||!Number.isFinite(+p.priceUsd))throw Error();
 price=+p.priceUsd;$('price').textContent=money(price);$('liq').textContent=money(p.liquidity?.usd);$('volume').textContent=money(p.volume?.h24);
 const v=p.priceChange?.h24;if(Number.isFinite(v)){$('change').textContent=(v>0?'+':'')+v+'%';$('change').style.color=v<0?'#ffb6a5':'#76efd0'}
-if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(p.pairAddress))$('chart').href='https://dexscreener.com/solana/'+p.pairAddress;
+if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(p.pairAddress))$('chart').href='https://www.geckoterminal.com/solana/pools/'+p.pairAddress;
 stamp=new Date().toLocaleTimeString();state='ok'
 }catch{state='err'}finally{$('refresh').disabled=false;feedback();estimate()}}
 $('refresh').onclick=refresh;refresh();
