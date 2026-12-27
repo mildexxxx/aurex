@@ -44,6 +44,19 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 #courseLink{display:block;margin:15px 0 0;width:100%}
 #version{font-size:10px;letter-spacing:1px;color:#cbb9ef;border:1px solid #53436e;padding:2px 6px;border-radius:7px}
 @media(max-width:360px){#version{display:none}#daily,#track{padding:15px}}
+</style><style>
+#memberCard,#board{scroll-margin-top:84px}
+#memberCard{background:radial-gradient(ellipse at 100% 0,#373059,transparent 70%),#171322}
+#memberCard h2{margin:10px 0 2px}
+#rankTrack{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0}
+#rankTrack span{border-top:4px solid #544969;padding-top:8px;font-size:13px;color:#c9bfdc}
+#rankTrack .earned{border-color:#82efd1;color:#98f6d8}
+#trialBox{border:1px solid #55476d;border-radius:16px;padding:14px;margin:16px 0;background:#100d19}
+#trialBox summary{cursor:pointer;font-weight:700;color:#cfbaff}
+#trialBox label{display:block;margin:14px 0 6px}
+#trialScore{width:100%;accent-color:#8aebce}
+#trialBox button,#memberCard button{margin:4px 0}
+#trialResult{border-left:3px solid #a78bfa;padding-left:12px}
 </style></head><body><main>
 <header><img src="AURX.png" alt="" width="44" height="44"><b>AUREX</b><span id="version">2.0</span><button id="lang">RU</button></header>
 <nav><button data-tab="market" data-ru="Рынок">Market</button><button data-tab="check" data-ru="Сверка">Verify</button><button data-tab="learn" data-ru="Уроки">Learn</button><button data-tab="profile" data-ru="Профиль">Profile</button></nav>
@@ -73,7 +86,16 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <details><summary data-ru="02　Как прочитать транзакцию">02　Reading a transaction</summary><p data-ru="Найдите подпись транзакции в Solscan. Сначала проверьте статус, затем получателя, mint и изменение баланса. Комиссия в SOL указана отдельно.">Look up the signature on Solscan. Check the status, recipient, mint and balance changes. The network fee is shown separately in SOL.</p></details>
 <details><summary data-ru="03　Зачем нужна ликвидность">03　Understanding liquidity</summary><p data-ru="Пул содержит запасы двух активов. Чем больше доля обмена относительно запасов пула, тем сильнее может измениться цена. Объём за сутки отражает прошлые сделки.">A pool holds reserves of two assets. A swap that is large relative to the reserves can move the price substantially. Daily volume measures past trading activity.</p></details><details><summary data-ru="04　Цена и обмен">04　Price and execution</summary><p data-ru="Обмен меняет резервы. Средняя цена сделки может отличаться от цены на графике. На результат влияют и комиссии.">A swap changes the reserves. Its average price may differ from the chart, and fees also affect the result.</p></details>
 <details><summary data-ru="05　Что означает листинг">05　What a listing means</summary><p data-ru="Получение заявки означает только доставку. Появление в каталоге и начало торгов на бирже — разные события.">Receipt only confirms delivery. A directory entry and the opening of trading on an exchange are separate events.</p></details>
-<details><summary data-ru="06　Защита кошелька">06　Protecting your wallet</summary><p data-ru="Никому не сообщайте слова восстановления. В AUREX Learn выдаются только местные значки. Кошелёк и подпись не нужны.">Keep recovery words private. AUREX Learn awards local badges only. No wallet or signature is required.</p></details></section><section id="profile" hidden><article id="missions">
+<details><summary data-ru="06　Защита кошелька">06　Protecting your wallet</summary><p data-ru="Никому не сообщайте слова восстановления. В AUREX Learn выдаются только местные значки. Кошелёк и подпись не нужны.">Keep recovery words private. AUREX Learn awards local badges only. No wallet or signature is required.</p></details></section><section id="profile" hidden><article id="memberCard">
+<div class="row"><b class="kicker" data-ru="Ранг в рейтинге">Course rank</b><b id="memberScore"></b></div>
+<h2 id="memberTitle"></h2>
+<div id="rankTrack"></div>
+<p id="memberNext"></p>
+<a id="memberBot" href="https://t.me/AUREX_Ecosystem_bot" data-ru="Открыть бота ↗">Open bot ↗</a>
+<button id="memberBoard" class="primary" hidden data-ru="К рейтингу">Go to leaderboard</button>
+<button id="memberDemo" data-ru="Симулятор аирдропа">Airdrop simulator</button>
+</article>
+<article id="missions">
 <div class="row"><b class="kicker" data-ru="Практика">Practice</b><b id="stepsTotal"></b></div>
 <h2 data-ru="Три учебные цели">Three learning goals</h2>
 <div id="missionList"></div>
@@ -89,6 +111,15 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 </article>
 <article id="dropInfo"><b class="kicker" data-ru="Аирдроп · Планируется">Airdrop · Planned</b><h2 data-ru="Раздача не открыта">No claim is open</h2>
 <p data-ru="Дата, объём и условия участия не объявлены. XP и приглашения не гарантируют AURX. Здесь не нужно подключать кошелёк или переводить деньги.">Dates, amounts and eligibility have not been announced. XP and invitations do not guarantee AURX. No wallet connection or payment is needed here.</p>
+<details id="trialBox">
+<summary data-ru="Симулятор аирдропа · Демо">Airdrop simulator · Demo</summary>
+<p data-ru="Пример отбора на момент снимка рейтинга. Условный порог — 3 ответа из 6. Это учебный сценарий. Он не регистрирует вас и не даёт права на AURX.">Try a sample leaderboard snapshot with a cutoff of 3 out of 6. This exercise does not register you or qualify you for AURX.</p>
+<label for="trialScore"><span data-ru="Пример результата">Sample score</span> · <b id="trialValue"></b></label>
+<input id="trialScore" type="range" min="0" max="6" step="1" value="0">
+<button id="trialMine" hidden data-ru="Взять мой результат из рейтинга">Use my leaderboard score</button>
+<p id="trialResult" role="status"></p>
+<small data-ru="Расчёт только на экране. XP и приглашения не учитываются.">Preview only. XP and invites are excluded.</small>
+</details>
 <div id="drill"><b data-ru="Проверка безопасности">Safety check</b><p data-ru="Вам предлагают получить AURX и просят фразу восстановления. Что сделать?">Someone offers AURX and asks for your recovery phrase. What should you do?</p>
 <div id="drillOptions"></div><p role="status" id="drillMsg"></p></div>
 <a href="https://t.me/AUREX_Ecosystem" data-ru="Канал проекта ↗">Project channel ↗</a></article>
@@ -251,7 +282,7 @@ function renderDaily(){
  for(let d=day-(done?0:1);wins.has(d);d--)streak++;
  for(const d of [...wins].sort((a,b)=>a-b)){run=d===prev+1?run+1:1;prev=d;recordDays=Math.max(recordDays,run)}
  const points=best*10+wins.size*20,level=1+Math.floor(points/50);
- $('lvl').textContent=t('Level ','Уровень ')+level;
+ $('lvl').textContent=t('Local level ','Локальный уровень ')+level;
  $('xp').textContent=points+' XP';
  $('levelName').textContent=[t('Explorer','Исследователь'),t('Navigator','Навигатор'),t('Analyst','Аналитик'),t('Strategist','Стратег'),t('Mentor','Наставник')][Math.min(4,level-1)];
  $('xpBar').value=points%50;
@@ -441,7 +472,38 @@ $('copyBoardInvite').onclick=async()=>{
  try{await navigator.clipboard.writeText(invite);refNote=t('Invitation copied','Приглашение скопировано')}catch{refNote=invite}
  updateCloud()
 };
+function courseTier(score){
+ return score===6?3:score>=3?2:score>=1?1:0
+}
+function tierName(n){return [t('Unranked','Без ранга'),t('Starter','Новичок'),t('Practitioner','Практик'),t('Graduate','Выпускник')][n]}
+function previewTrial(){
+ const score=Number($('trialScore').value);
+ $('trialValue').textContent=score+' / 6';
+ $('trialResult').textContent=tierName(courseTier(score))+' · '+(score>=3?t('Meets the sample cutoff. No tokens awarded.','Тестовый порог пройден. Токены не начисляются.'):t('Below the sample cutoff. Additional correct answers needed: ','До тестового порога не хватает верных ответов — ')+(3-score))
+}
+$('trialScore').oninput=previewTrial;
+$('trialMine').onclick=()=>{if(record&&remoteState==='ok'){$('trialScore').value=record.score;previewTrial()}};
+$('memberBoard').onclick=()=>$('board').scrollIntoView({block:'start'});
+$('memberDemo').onclick=()=>{$('trialBox').open=true;$('dropInfo').scrollIntoView({block:'start'})};
+function memberView(){
+ const active=signed&&remoteState==='ok'&&Number.isInteger(record?.score)&&record.score>=1&&record.score<=6;
+ const score=active?record.score:0, rank=courseTier(score);
+ $('memberScore').textContent=active?score+' / 6':'— / 6';
+ $('memberTitle').textContent=active?tierName(rank):t('Your course rank','Ваш ранг в курсе');
+ $('memberBot').hidden=!!sdk;
+ $('memberBoard').hidden=!sdk;
+ $('trialMine').hidden=!active;
+ $('rankTrack').replaceChildren(...[1,3,6].map((at,i)=>{
+ const item=document.createElement('span');
+ item.className=score>=at?'earned':'';
+ item.append((score>=at?'✓ ':'')+at+'/6',document.createElement('br'),tierName(i+1));
+ return item
+ }));
+ $('memberNext').textContent=!sdk?t('Open AUREX from the bot menu in Telegram to see your leaderboard rank.','Откройте AUREX в меню бота Telegram, чтобы увидеть ранг в рейтинге.'):remoteState==='busy'?t('Checking score…','Проверяем результат…'):remoteState==='error'?t('Score unavailable. Refresh the leaderboard.','Результат недоступен. Обновите рейтинг.'):!signed?t('Sign in below to view your rank.','Для просмотра ранга войдите через Telegram в разделе рейтинга.'):!active?t('Start from question 1 and post your score to join.','Начните с первого вопроса и опубликуйте результат в рейтинге.'):rank===3?t('Course complete. You reached the highest rank.','Курс пройден. Вы получили высший ранг.'):t('Next rank','Следующий ранг')+' · '+tierName(rank+1)+' — '+[1,3,6][rank]+'/6. '+t('Post your improved score to advance.','Обновите результат в рейтинге.');
+ previewTrial()
+}
 function updateCloud(){
+ memberView();
  $('refPanel').hidden=refVersion!==2||!signed;
  $('refReady').hidden=!(record?.score>=3);
  $('myCode').textContent=record?.name||'';
@@ -504,6 +566,7 @@ async function account(action){
  }
  if(!response.ok)throw Error();
  const d=await response.json();refVersion=d.version;record=d.me;
+ if(action==='leave')$('trialScore').value=0;
  if(action==='leave'||record?.linked)$('friendCode').value='';
  ranking=d.rows||[];signed=true;remoteState='ok'
  }catch{remoteState='error'}finally{updateCloud()}
