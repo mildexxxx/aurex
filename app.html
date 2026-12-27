@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">
-<title>AUREX • Mini App</title><link rel="icon" href="AURX.png">
+<title>AUREX 2.0 · Solana Learn</title><link rel="icon" href="AURX.png">
 <style>
 *{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#211637,transparent 520px),#090811;color:#faf9ff;font:15px/1.5 system-ui,sans-serif;margin:0;color-scheme:dark}main{max-width:760px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(44px + env(safe-area-inset-bottom))}header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}header b{letter-spacing:4px;margin-right:auto}img{border-radius:50%}button,a{display:inline-block;font:inherit;font-weight:600;color:#f2eeff;background:#262036;border:0;border-radius:13px;text-decoration:none;padding:12px 15px;cursor:pointer}button:hover,a:hover{filter:brightness(1.18)}nav{background:#100d1b;padding:5px;gap:3px;border-radius:16px;margin:22px 0 16px}nav button{flex:1;background:none;color:#c1b9d6;padding:11px 5px;font-size:14px}button[aria-pressed=true],.primary{background:#c7acff;color:#160a27}article,details{background:#14111f;border:1px solid #332a48;border-radius:22px;padding:20px;margin-bottom:14px}.hero{background:radial-gradient(ellipse at 105% 0,#563898,transparent 67%),linear-gradient(130deg,#211835,#13101d);position:relative;overflow:hidden}.hero:before{content:"";position:absolute;right:-76px;top:-102px;width:245px;height:245px;border-radius:50%;border:1px solid #d4aaff55;box-shadow:0 0 0 16px #d4aaff10,0 0 0 32px #d4aaff10,0 0 0 48px #d4aaff10;pointer-events:none}small,p,footer{color:#bbb3d1}small{font-size:13px}h1{font-size:clamp(26px,7vw,44px);letter-spacing:-1px;margin:10px 0;overflow-wrap:anywhere}h2{font-size:20px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.grid div{background:#191525;border-radius:16px;padding:15px;min-width:0}.grid b{display:block;font-size:19px;overflow-wrap:anywhere}code,input{display:block;background:#0b0912;color:#ddd1ff;border:1px solid #3b304d;border-radius:12px;padding:13px;width:100%;font:15px/1.55 monospace;overflow-wrap:anywhere;margin:12px 0}summary{cursor:pointer;font-weight:600}footer{font-size:13px;margin-top:24px}footer a{padding:8px 0;background:none;color:#cbbaff;margin-right:16px}#feedback{overflow-wrap:anywhere}#change{font-weight:bold}button:disabled{opacity:.6}a:focus-visible,button:focus-visible{outline:2px solid #78eee2}
 </style><style>
@@ -18,10 +18,35 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 .medal.won{border-color:#385954;background:linear-gradient(110deg,#16292b,#14111f)}
 .won i{background:#acf3d9;color:#0d3333}.won small{color:#acf3d9}
 .medal small{display:block}#resultProfile{margin:8px 0}#profile h3{margin-bottom:6px}
-</style><style>#cloud,#board{margin:15px 0}#cloud small{display:block;margin-top:10px}#cloud p,#board p{font-size:14px}#board button{margin:5px 0}#syncLevel{color:#acf3d9}</style></head><body><main>
-<header><img src="AURX.png" alt="" width="44" height="44"><b>AUREX</b><button id="lang">RU</button></header>
+</style><style>#cloud,#board{margin:15px 0}#cloud small{display:block;margin-top:10px}#cloud p,#board p{font-size:14px}#board button{margin:5px 0}#syncLevel{color:#acf3d9}</style><style>
+#daily,#track{background:radial-gradient(ellipse at 110% -10%,#413071,transparent 55%),#161322;border-color:#463660}
+#daily h2{font-size:clamp(18px,4vw,22px);line-height:1.35;margin:16px 0}
+#daily small,#track small{display:block}
+.kicker{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#c7b4f5;font-weight:700}
+#week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:16px 0}
+#week span{display:grid;justify-items:center;color:#bdb5d3;font-size:12px;gap:5px}
+#week b{border:1px solid #39334c;border-radius:13px;width:100%;background:#211c30;text-align:center;font-size:14px;line-height:35px}
+#week .today b{border-color:#c7abff;color:white}
+#week .hit b{color:#0b3027;background:#90eed2;border-color:transparent}
+#dailyOptions{display:grid;gap:8px;counter-reset:option}
+#dailyOptions button{display:flex;align-items:center;gap:11px;text-align:left;background:#241f34;border:1px solid #433958}
+#dailyOptions button:before{counter-increment:option;content:counter(option,upper-alpha);color:#d5bfff;font-size:13px}
+#dailyOptions button:hover{border-color:#ccafff}
+#dailyOptions .wrong{border-color:#fcaa90}
+#dailyMsg{color:#a7f2db;margin:12px 0}
+#dailyMsg:empty{display:none}
+#dailyTime{margin-top:13px}
+#invite{color:#b5f5df;background:#1a3636;display:block;text-align:center;margin-top:15px}
+#todayGo{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(115deg,#143733,#1d2433);color:#a1f2d9;gap:10px;margin-bottom:10px;padding:15px}
+#todayGo span:last-child{white-space:nowrap}
+#track h2{margin:5px 0}#track button{margin-top:13px}
+#courseLink{display:block;margin:15px 0 0;width:100%}
+#version{font-size:10px;letter-spacing:1px;color:#cbb9ef;border:1px solid #53436e;padding:2px 6px;border-radius:7px}
+@media(max-width:360px){#version{display:none}#daily,#track{padding:15px}}
+</style></head><body><main>
+<header><img src="AURX.png" alt="" width="44" height="44"><b>AUREX</b><span id="version">2.0</span><button id="lang">RU</button></header>
 <nav><button data-tab="market" data-ru="Рынок">Market</button><button data-tab="check" data-ru="Сверка">Verify</button><button data-tab="learn" data-ru="Уроки">Learn</button><button data-tab="profile" data-ru="Профиль">Profile</button></nav>
-<section id="market"><button id="teaser"><span data-ru="Шесть задач о Solana">Six Solana challenges</span><span id="badge"></span></button>
+<section id="market"><button id="todayGo"><span data-ru="Задача дня">Daily challenge</span><span id="todayXp"></span></button><button id="teaser"><span data-ru="Шесть задач о Solana">Six Solana challenges</span><span id="badge"></span></button>
 <article class="hero"><small>AURX / USD　·　Solana</small><h1 id="price">—</h1><span id="change">—</span> <small data-ru="за 24 часа">over 24h</small></article>
 <div class="grid"><div><small data-ru="Ликвидность">Liquidity</small><b id="liq">—</b></div><div><small data-ru="Объём за 24 ч">24h volume</small><b id="volume">—</b></div></div>
 <article><h2 data-ru="Данные пула">Pool data</h2><small>Raydium · GeckoTerminal</small><p id="status" role="status"></p><div class="row"><button class="primary" id="refresh" data-ru="Обновить">Refresh</button><a id="chart" href="https://www.geckoterminal.com/solana/pools/4AJ3WYnVDcAUXAeNqWdouqLdhQks1aaMNDA26w6w7TgR" data-ru="График ↗">Chart ↗</a></div></article>
@@ -29,7 +54,15 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 </section>
 <section id="check" hidden><article><h2 data-ru="Адрес токена AURX">AURX mint address</h2><code id="mint">aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL</code><div class="row"><button class="primary" id="copy" data-ru="Копировать">Copy mint</button><a href="https://solscan.io/token/aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL">Solscan ↗</a></div></article>
 <article><label for="candidate" data-ru="Вставьте публичный адрес токена Solana">Paste a public Solana token mint</label><input id="candidate" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="64" placeholder="Mint"><p role="status" id="feedback"></p><small data-ru="Сверка происходит на устройстве. Совпадение адреса не гарантирует безопасность сделки. Никогда не вводите секретные ключи.">Compared locally. A match does not guarantee a safe transaction. Never enter private keys.</small></article></section>
-<section id="learn" hidden><article id="practice"><div class="row"><b data-ru="Практика">Practice</b><b id="score"></b></div>
+<section id="learn" hidden><article id="daily">
+<div class="row"><span class="kicker" data-ru="Задача дня">Daily challenge</span><b id="streak"></b></div>
+<div id="week"></div>
+<div class="row"><small id="dayTheme"></small><b id="dayPrize" style="color:#a1f2d9"></b></div>
+<h2 id="dailyQ"></h2><div id="dailyOptions"></div>
+<p id="dailyMsg" role="status"></p><small id="dailyTime"></small>
+<a id="invite" href="https://t.me/share/url" data-ru="Пригласить друга в Telegram ↗">Invite a friend on Telegram ↗</a>
+<button id="courseLink" data-ru="К заданиям курса ↓">Go to course ↓</button>
+</article><article id="practice"><div class="row"><b data-ru="Практика">Practice</b><b id="score"></b></div>
 <progress id="meter" max="6" aria-label="Progress"></progress><h2 id="question" aria-live="polite"></h2>
 <div id="choices"></div><p id="why" role="status"></p>
 <button id="next" class="primary" hidden></button>
@@ -46,7 +79,10 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <input id="nickname" maxlength="24" autocomplete="off"><button class="primary" data-ru="Сохранить">Save</button> <button type="button" id="cancelName" data-ru="Отмена">Cancel</button></form>
 <progress id="bestBar" max="6" aria-label="Best"></progress>
 <button class="primary" id="resume"></button></article>
-<article id="cloud">
+<article id="track"><div class="row"><b class="kicker" id="lvl"></b><b id="xp"></b></div>
+<h2 id="levelName"></h2><progress id="xpBar" max="50" aria-label="XP"></progress>
+<small id="xpHint"></small><button id="openDay"></button>
+<p data-ru="За каждый новый этап курса — 10 XP, за задачу дня — 20 XP. Серия и история задач хранятся только на этом устройстве. XP нельзя обменять на токены или деньги.">Earn 10 XP per new course step and 20 XP per daily challenge. Your streak and daily history stay on this device. XP cannot be exchanged for tokens or money.</p></article><article id="cloud">
 <div class="row"><b>Telegram Cloud</b><small id="syncLevel"></small></div>
 <p id="sessionLabel" hidden></p><p id="cloudMsg" role="status"></p>
 <button id="sync" class="primary" data-ru="Синхронизировать">Sync progress</button>
@@ -72,7 +108,7 @@ let ru=navigator.language.startsWith('ru'),price=null,stamp='',state='load';
 const t=(en,r)=>ru?r:en;
 for(const n of document.querySelectorAll('[data-ru]'))n.dataset.en=n.textContent;
 function show(tab){for(const b of document.querySelectorAll('[data-tab]')){const active=b.dataset.tab===tab;b.setAttribute('aria-pressed',active);$(b.dataset.tab).hidden=!active}}
-for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>show(b.dataset.tab);
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{show(b.dataset.tab);window.scrollTo(0,0)};
 show('market');
 function feedback(){
 const c=$('candidate').value.trim(),ok=c===mint;
@@ -131,6 +167,81 @@ if(Number.isInteger(stored)&&stored<=tasks.length)best=Math.max(stored,best);
 alias=(localStorage.getItem('aurx.nickname')||'').slice(0,24);
 localStorage.setItem('aurx.best',String(best))
 }catch{local=false}
+const dayKey='aurx.daily.v2',dayMs=86400000,moscowDay=()=>Math.floor((Date.now()+10800000)/dayMs);
+function readDays(){
+ try{const a=JSON.parse(localStorage.getItem(dayKey)||'[]');return new Set(a.filter(d=>Number.isInteger(d)&&d>=20814&&d<=moscowDay()))}
+ catch{return new Set()}
+}
+let wins=readDays(),shownDay=-1,tried=-1;
+function challenge(day){
+ const n=day- Math.floor(Date.UTC(2026,11,27)/dayMs),a=10+((Math.floor(n/8)*7+5)%34),b=a*3;
+ const q=[
+ [t('Pool depth','Глубина пула'),t('Example: a pool has $'+a+' in SOL and the same value in AURX. What is its total liquidity?', 'Пример: в пуле есть SOL на $'+a+' и столько же по стоимости в AURX. Какова общая ликвидность?'),'$'+2*a,'$'+a,'$'+b,t('Add the dollar value of both reserves.','Сложите стоимость обоих резервов в долларах.')],
+ [t('Token identity','Проверка токена'),t('Two tokens use AURX. Which detail tells them apart on Solana?','У двух токенов тикер AURX. Как отличить их в Solana?'),t('Full mint address','Полный адрес mint'),t('Logo color','Цвет логотипа'),t('Price today','Цена сегодня'),t('Compare the full mint in Verify, including uppercase letters.','Сверьте весь адрес во вкладке «Сверка», учитывая регистр.')],
+ [t('Swap volume','Объём торгов'),t('A pool had just two swaps today, worth $'+a+' and $'+b+'. What is today’s volume?','Сегодня в пуле было два обмена на $'+a+' и $'+b+'. Какой объём за день?'),'$'+(a+b),'$'+b,'$'+(b-a),t('Both swaps count, even in opposite directions.','Оба обмена учитываются, даже если они шли в разных направлениях.')],
+ [t('Wallet safety','Защита кошелька'),t('Someone asks for your recovery phrase to restore a badge. What do you do?','Для восстановления значка просят фразу восстановления кошелька. Как поступить?'),t('Stop and share nothing','Прекратить общение'),t('Send half the words','Отправить половину слов'),t('Send a screenshot','Прислать скриншот'),t('AUREX Learn never needs your wallet credentials.','Для AUREX Learn не нужны данные доступа к кошельку.')],
+ [t('Pool share','Доля в пуле'),t('You hold '+a+' out of '+a*5+' LP tokens. What share is yours?','У вас '+a+' из '+a*5+' токенов LP. Какова ваша доля?'),'20%','5%','50%',t('Your share is your LP balance divided by the total supply.','Разделите свои LP-токены на общее количество. Это одна пятая.')],
+ [t('Explorer','Обозреватель'),t('A transfer says Failed, but SOL was charged. What should you check?','У перевода статус Failed, но списали SOL. Что проверить?'),t('Fee and balance changes','Комиссию и изменения балансов'),t('Token logo','Логотип токена'),t('Number of followers','Число подписчиков'),t('A fee alone does not prove that funds reached the recipient.','Списание комиссии не доказывает, что перевод дошёл.')],
+ [t('Exchange quote','Расчёт обмена'),t('A quote shows '+b+' tokens and a minimum of '+(b-2)+'. What is the difference?', 'Расчёт показывает '+b+' токенов, минимум — '+(b-2)+'. Сколько токенов составляет разница?'),'2','1','3',t('Subtract the minimum from the quoted amount.','Вычтите минимум из ожидаемого количества.')],
+ [t('Listings','Листинги'),t('A directory confirms receipt of an application. What is confirmed?','Каталог подтвердил получение заявки. Что это значит?'),t('The application arrived','Заявка доставлена'),t('Trading has started','Торги открыты'),t('The token was approved','Токен одобрен'),t('Approval requires a separate decision.','Для одобрения нужно отдельное решение.')]
+ ][((n%8)+8)%8];
+ return q
+}
+function goCourse(){show('learn');$('practice').scrollIntoView({block:'start'})}
+$('courseLink').onclick=goCourse;
+$('todayGo').onclick=$('openDay').onclick=()=>{show('learn');window.scrollTo(0,0)};
+function renderDaily(){
+ const day=shownDay=moscowDay(),done=wins.has(day),q=challenge(day);
+ let streak=0,recordDays=0,run=0,prev;
+ for(let d=day-(done?0:1);wins.has(d);d--)streak++;
+ for(const d of [...wins].sort((a,b)=>a-b)){run=d===prev+1?run+1:1;prev=d;recordDays=Math.max(recordDays,run)}
+ const points=best*10+wins.size*20,level=1+Math.floor(points/50);
+ $('lvl').textContent=t('Level ','Уровень ')+level;
+ $('xp').textContent=points+' XP';
+ $('levelName').textContent=[t('Explorer','Исследователь'),t('Navigator','Навигатор'),t('Analyst','Аналитик'),t('Strategist','Стратег'),t('Mentor','Наставник')][Math.min(4,level-1)];
+ $('xpBar').value=points%50;
+ $('xpHint').textContent=(50-points%50)+t(' XP to next level · Daily wins: ',' XP до нового уровня · Решено задач дня: ')+wins.size;
+ $('streak').textContent=t('Day streak: ','Дней подряд: ')+streak;
+ $('todayXp').textContent=done?t('Done ✓','Готово ✓'):' +20 XP →';
+ $('openDay').textContent=t('Daily challenge','Задача дня')+' · '+$('todayXp').textContent;
+ $('week').replaceChildren();
+ for(let d=day-6;d<=day;d++){
+ const date=new Date(d*dayMs),el=document.createElement('span'),mark=document.createElement('b');
+ el.className=(d===day?'today ':'')+(wins.has(d)?'hit':'');
+ el.textContent=date.toLocaleDateString(ru?'ru-RU':'en-GB',{weekday:'short',timeZone:'UTC'});
+ mark.textContent=wins.has(d)?'✓':date.getUTCDate();
+ el.setAttribute('aria-label',date.toISOString().slice(0,10)+(wins.has(d)?t(' solved',' решено'):''));
+ el.append(mark);$('week').append(el)
+ }
+ $('dayTheme').textContent=q[0];$('dayPrize').textContent=done?'✓ +20 XP':'+20 XP';
+ $('dailyQ').textContent=q[1];$('dailyOptions').replaceChildren();
+ const correct=(day+Math.floor(day/8))%3;
+ if(!done)for(let i=0;i<3;i++){
+ const button=document.createElement('button');button.textContent=q[2+(i-correct+3)%3];
+ if(i===tried)button.className='wrong';
+ button.onclick=()=>{
+ if(day!==moscowDay()){tried=-1;renderProfile();return}
+ if(i!==correct){tried=i;button.className='wrong';$('dailyMsg').textContent=t('Try again. ','Ещё попытка. ')+q[5];return}
+ wins=new Set([...wins,...readDays(),day]);tried=-1;
+ try{localStorage.setItem(dayKey,JSON.stringify([...wins]))}catch{local=false}
+ renderProfile()
+ };
+ $('dailyOptions').append(button)
+ }
+ $('dailyMsg').textContent=done?t('Correct! ','Верно! ')+q[2]+'. '+q[5]:tried>=0?t('Try again. ','Ещё попытка. ')+q[5]:'';
+ $('dailyTime').textContent=t('New question at 00:00 Moscow time.','Новая задача в 00:00 МСК.')+(local?'':t(' Session only.',' Только на время сеанса.'));
+ $('invite').href='https://t.me/share/url?url='+encodeURIComponent('https://mildexxxx.github.io/aurex/app.html?tab=daily')+'&text='+encodeURIComponent(t('Try today’s Solana challenge on AUREX. No wallet needed.','Реши задачу дня о Solana в AUREX. Кошелёк не нужен.'));
+ for(const [n,count,title,symbol,unit] of [[1,wins.size,t('Daily debut','Первая задача дня'),'☀',t('daily wins','задач дня')],[3,recordDays,t('On a roll','В ритме'),'↗',t('days in a row','дней подряд')],[7,recordDays,t('Perfect week','Неделя без пропусков'),'★',t('days in a row','дней подряд')]]){
+ const el=document.createElement('div');el.className='medal'+(count>=n?' won':'');
+ el.innerHTML='<i></i><div><b></b><small></small></div>';el.querySelector('i').textContent=symbol;el.querySelector('b').textContent=title;el.querySelector('small').textContent=(count>=n?t('Earned','Получено'):t('Goal','Цель'))+' · '+Math.min(count,n)+' / '+n+' '+unit;
+ $('awards').append(el)
+ }
+}
+function checkDate(){if(moscowDay()!==shownDay){tried=-1;renderProfile()}}
+setInterval(checkDate,15000);document.addEventListener('visibilitychange',checkDate);
+window.addEventListener('storage',e=>{if(e.key===dayKey){wins=readDays();renderProfile()}});
+
+
 function renderProfile(){
 $('displayName').textContent=alias||t('My profile','Мой профиль');
 $('personalBest').textContent=t('Best','Рекорд')+' · '+best+' / '+tasks.length;
@@ -144,11 +255,12 @@ box.className='medal'+(won?' won':'');symbol.textContent=icon;name.textContent=t
 note.textContent=(won?t('Earned','Получено'):t('Goal','Цель'))+' · '+at+' / '+tasks.length;
 body.append(name,note);box.append(symbol,body);$('awards').append(box)
 }
+renderDaily()
 }
 $('editName').onclick=()=>{$('nicknameForm').hidden=false;$('nickname').value=alias;$('nickname').focus()};
 $('cancelName').onclick=()=>{$('nicknameForm').hidden=true};
 $('nicknameForm').onsubmit=e=>{e.preventDefault();alias=$('nickname').value.trim();try{localStorage.setItem('aurx.nickname',alias)}catch{local=false}$('nicknameForm').hidden=true;renderProfile()};
-$('resume').onclick=()=>{show('learn');window.scrollTo(0,0)};
+$('resume').onclick=$('teaser').onclick=goCourse;
 $('resultProfile').onclick=()=>{show('profile');window.scrollTo(0,0)};
 
 function persist(){best=Math.max(completed,best);try{localStorage.setItem("aurx.best",String(best))}catch{local=false}try{localStorage.setItem(key,String(completed))}catch{local=false}}
@@ -162,7 +274,7 @@ $('choices').replaceChildren();
 $('finish').hidden=!done;
 $('next').hidden=!review;
 $('next').textContent=completed===tasks.length?t('See result','Результат'):t('Next question','Следующий вопрос');
-$('question').textContent=done?t('All six challenges complete','Все шесть задания пройдены'):t(...q[0]);
+$('question').textContent=done?t('All six challenges complete','Все шесть заданий пройдены'):t(...q[0]);
 $('storageNote').textContent=local?t('Local progress saved. Open Profile for Telegram sync.','Прогресс сохранён. Синхронизация с Telegram доступна в профиле.'):t('Progress lasts until you close or reload this page.','Прогресс доступен до закрытия или перезагрузки страницы.');
 $('why').textContent=done?t('You can now check a mint, interpret a failed transaction and distinguish liquidity from volume.','Вы разобрались, как сверить адрес, прочитать статус транзакции и отличить ликвидность от объёма торгов.'):review?t('Correct. ','Верно. ')+t(...q[3]):miss?t('Try again. Check the lessons below.','Попробуйте ещё раз. Загляните в уроки ниже.'):'';
 $('share').href='https://t.me/share/url?url='+encodeURIComponent('https://mildexxxx.github.io/aurex/app.html?tab=learn')+'&text='+encodeURIComponent(t('Can you solve six Solana challenges?','Сможете решить шесть задач о Solana?'));
@@ -170,9 +282,9 @@ if(!done&&!review)q[1].forEach((label,i)=>{const b=document.createElement('butto
 }
 $('next').onclick=()=>{review=false;practice()};
 $('restart').onclick=()=>{completed=0;sessionScore=[];persist();practice();updateCloud()};
-$('teaser').onclick=()=>{show('learn');window.scrollTo(0,0)};
+$('teaser').onclick=goCourse;
 $('lang').addEventListener('click',practice);
-practice();const initial=new URLSearchParams(location.search).get('tab');if(['learn','profile','check'].includes(initial))show(initial);
+practice();const initial=new URLSearchParams(location.search).get('tab');if(['learn','profile','check'].includes(initial))show(initial);if(initial==='daily')show('learn');
 
 let tgState='pending';
 async function verifySession(raw){
