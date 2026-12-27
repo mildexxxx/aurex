@@ -18,7 +18,7 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 .medal.won{border-color:#385954;background:linear-gradient(110deg,#16292b,#14111f)}
 .won i{background:#acf3d9;color:#0d3333}.won small{color:#acf3d9}
 .medal small{display:block}#resultProfile{margin:8px 0}#profile h3{margin-bottom:6px}
-</style></head><body><main>
+</style><style>#cloud,#board{margin:15px 0}#cloud small{display:block;margin-top:10px}#cloud p,#board p{font-size:14px}#board button{margin:5px 0}#syncLevel{color:#acf3d9}</style></head><body><main>
 <header><img src="AURX.png" alt="" width="44" height="44"><b>AUREX</b><button id="lang">RU</button></header>
 <nav><button data-tab="market" data-ru="Рынок">Market</button><button data-tab="check" data-ru="Сверка">Verify</button><button data-tab="learn" data-ru="Уроки">Learn</button><button data-tab="profile" data-ru="Профиль">Profile</button></nav>
 <section id="market"><button id="teaser"><span data-ru="Шесть задач о Solana">Six Solana challenges</span><span id="badge"></span></button>
@@ -46,7 +46,23 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <input id="nickname" maxlength="24" autocomplete="off"><button class="primary" data-ru="Сохранить">Save</button> <button type="button" id="cancelName" data-ru="Отмена">Cancel</button></form>
 <progress id="bestBar" max="6" aria-label="Best"></progress>
 <button class="primary" id="resume"></button></article>
-<h3 data-ru="Достижения">Achievements</h3><div id="awards"></div>
+<article id="cloud">
+<div class="row"><b>Telegram Cloud</b><small id="syncLevel"></small></div>
+<p id="sessionLabel" hidden></p><p id="cloudMsg" role="status"></p>
+<button id="sync" class="primary" data-ru="Синхронизировать">Sync progress</button>
+<a id="botLaunch" href="https://t.me/AUREX_Ecosystem_bot" data-ru="Открыть бота ↗">Open bot ↗</a>
+<small data-ru="В облаке Telegram сохраняется только лучший результат. После перезапуска курса синхронизация вернёт максимальный пройденный этап.">Telegram Cloud stores only your best score. Syncing after a restart restores your furthest completed step.</small>
+</article>
+<article id="board" hidden>
+<h3 data-ru="Рейтинг курса">Course leaderboard</h3>
+<p data-ru="Вход передаёт серверу AUREX подписанные данные запуска Telegram для проверки аккаунта. Вступление добровольное. Видны только случайный псевдоним и количество проверенных ответов.">Signing in sends Telegram launch data to the AUREX server for verification. Joining is optional. Only a random alias and verified score appear on the board.</p>
+<button id="signIn" data-ru="Войти через Telegram">Sign in with Telegram</button>
+<p id="boardMsg" role="status"></p>
+<div id="signed" hidden>
+<button id="fresh" data-ru="Начать с первого вопроса">Start from question 1</button> <button id="publishScore" class="primary"></button>
+<button id="leaveBoard" data-ru="Выйти из рейтинга">Leave leaderboard</button>
+<div id="rankRows"></div>
+</div></article><h3 data-ru="Достижения">Achievements</h3><div id="awards"></div>
 <small id="privacy"></small></section>
 <footer><a href="./" data-ru="Сайт ↗">Website ↗</a><a href="https://t.me/AUREX_Ecosystem">Telegram ↗</a><a href="https://x.com/AUREX_Ecosyste">X ↗</a><a href="https://t.me/AUREX_Ecosystem_bot" data-ru="Поддержка ↗">Support ↗</a><p data-ru="Кошелёк не требуется. Ликвидность может быть низкой. Возможна полная потеря средств.">No wallet required. Liquidity may be low. You can lose your entire investment.</p></footer></main>
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
@@ -120,7 +136,7 @@ $('displayName').textContent=alias||t('My profile','Мой профиль');
 $('personalBest').textContent=t('Best','Рекорд')+' · '+best+' / '+tasks.length;
 $('bestBar').value=best;
 $('resume').textContent=completed===tasks.length?t('View results','Результаты'):t('Go to practice','К заданиям')+' · '+completed+' / '+tasks.length;
-$('privacy').textContent=local?t('Your nickname, progress and badges stay in this browser. Clearing site data resets them. Badges have no monetary value.','Имя, прогресс и значки хранятся в этом браузере. Очистка данных сайта удалит их. Значки не имеют денежной стоимости.'):t('Storage unavailable. Changes last for this session only.','Хранилище недоступно. Изменения действуют до перезагрузки.');
+$('privacy').textContent=local?t('Your nickname and local progress are stored in this browser. Clearing site data resets local values. Badges have no monetary value.','Псевдоним и локальный прогресс хранятся в браузере. Очистка данных сайта удалит местную копию. Значки не имеют денежной стоимости.'):t('Storage unavailable. Changes last for this session only.','Хранилище недоступно. Изменения действуют до перезагрузки.');
 $('awards').replaceChildren();
 for(const [at,icon,en,r] of badges){
 const won=best>=at,box=document.createElement('div'),symbol=document.createElement('i'),body=document.createElement('div'),name=document.createElement('b'),note=document.createElement('small');
@@ -147,14 +163,95 @@ $('finish').hidden=!done;
 $('next').hidden=!review;
 $('next').textContent=completed===tasks.length?t('See result','Результат'):t('Next question','Следующий вопрос');
 $('question').textContent=done?t('All six challenges complete','Все шесть задания пройдены'):t(...q[0]);
-$('storageNote').textContent=local?t('Progress is saved in this browser only.','Прогресс хранится только в этом браузере.'):t('Progress lasts until you close or reload this page.','Прогресс доступен до закрытия или перезагрузки страницы.');
+$('storageNote').textContent=local?t('Local progress saved. Open Profile for Telegram sync.','Прогресс сохранён. Синхронизация с Telegram доступна в профиле.'):t('Progress lasts until you close or reload this page.','Прогресс доступен до закрытия или перезагрузки страницы.');
 $('why').textContent=done?t('You can now check a mint, interpret a failed transaction and distinguish liquidity from volume.','Вы разобрались, как сверить адрес, прочитать статус транзакции и отличить ликвидность от объёма торгов.'):review?t('Correct. ','Верно. ')+t(...q[3]):miss?t('Try again. Check the lessons below.','Попробуйте ещё раз. Загляните в уроки ниже.'):'';
 $('share').href='https://t.me/share/url?url='+encodeURIComponent('https://mildexxxx.github.io/aurex/app.html?tab=learn')+'&text='+encodeURIComponent(t('Can you solve six Solana challenges?','Сможете решить шесть задач о Solana?'));
-if(!done&&!review)q[1].forEach((label,i)=>{const b=document.createElement('button');b.textContent=t(...label);b.onclick=()=>{if(i!==q[2]){miss=true;b.classList.add('retry');$('why').textContent=t('Try again. Check the lessons below.','Попробуйте ещё раз. Загляните в уроки ниже.');return}completed++;review=true;miss=false;persist();practice();$('next').focus({preventScroll:true})};$('choices').append(b)})
+if(!done&&!review)q[1].forEach((label,i)=>{const b=document.createElement('button');b.textContent=t(...label);b.onclick=()=>{if(i!==q[2]){miss=true;b.classList.add('retry');$('why').textContent=t('Try again. Check the lessons below.','Попробуйте ещё раз. Загляните в уроки ниже.');return}if(sessionScore.length===completed)sessionScore.push(i);completed++;review=true;miss=false;persist();practice();updateCloud();if(autoSync&&best>cloudValue)syncNow();$('next').focus({preventScroll:true})};$('choices').append(b)})
 }
 $('next').onclick=()=>{review=false;practice()};
-$('restart').onclick=()=>{completed=0;persist();practice()};
+$('restart').onclick=()=>{completed=0;sessionScore=[];persist();practice();updateCloud()};
 $('teaser').onclick=()=>{show('learn');window.scrollTo(0,0)};
 $('lang').addEventListener('click',practice);
 practice();const initial=new URLSearchParams(location.search).get('tab');if(['learn','profile','check'].includes(initial))show(initial);
+
+let tgState='pending';
+async function verifySession(raw){
+ try{
+ const d=new URLSearchParams(raw);
+ if(new Set(d.keys()).size!==[...d.keys()].length)return false;
+ const age=Date.now()/1000-Number(d.get('auth_date'));
+ if(!Number.isFinite(age)||age< -60||age>3600)return false;
+ const sig=d.get('signature').replace(/-/g,'+').replace(/_/g,'/');
+ d.delete('hash');d.delete('signature');d.sort();
+ const keyBytes=Uint8Array.from('e7bf03a2fa4602af4580703d88dda5bb59f32ed8b02a56c187fe7d34caed242d'.match(/../g),x=>parseInt(x,16));
+ const pk=await crypto.subtle.importKey('raw',keyBytes,{name:'Ed25519'},false,['verify']);
+ const msg='9213291341:WebAppData\n'+[...d].map(([k,v])=>k+'='+v).join('\n');
+ return Number.isSafeInteger(JSON.parse(d.get('user')).id)&&await crypto.subtle.verify('Ed25519',pk,Uint8Array.from(atob(sig),x=>x.charCodeAt(0)),new TextEncoder().encode(msg))
+ }catch{return false}
+}
+const endpoint='';
+const cloudKey='aurx_learn_best_v1';
+let sdk=null,cloudValue=null,cloudState='idle',autoSync=false,inFlight=false;
+let sessionScore=[],signed=false,record=null,ranking=[],remoteState='';
+function updateCloud(){
+ $('sessionLabel').hidden=!sdk;
+ $('sessionLabel').textContent=tgState==='ok'?t('✓ Telegram session verified','✓ Вход через Telegram подтверждён'):tgState==='pending'?t('Checking Telegram session…','Проверка входа…'):t('Session not verified. Reopen the app in an updated Telegram client.','Вход не подтверждён. Откройте приложение заново в обновлённом Telegram.');
+ const canSync=!!sdk?.CloudStorage && sdk.isVersionAtLeast('6.9');
+ $('sync').hidden=!canSync;
+ $('sync').disabled=inFlight;
+ $('botLaunch').hidden=canSync;
+ $('syncLevel').textContent=cloudValue==null?'':cloudValue+' / '+tasks.length;
+ $('cloudMsg').textContent=!canSync?t('Open the bot and tap AUREX in its menu to sync across devices.','Для синхронизации откройте бота и нажмите AUREX в меню.'):({
+ idle:t('Sync your best score on this Telegram account. Your nickname stays on this device.','Сохраните рекорд в этом аккаунте Telegram. Псевдоним останется на устройстве.'),
+ busy:t('Syncing…','Синхронизация…'),
+ ok:t('Synced. New records will sync during this session.','Готово. Новые рекорды сохранятся в течение этого сеанса.'),
+ error:t('Sync failed. Your local score is unchanged. Try again.','Сбой синхронизации. Местный результат сохранён. Повторите попытку.')
+ })[cloudState];
+ $('board').hidden=!endpoint||!sdk;
+ $('signed').hidden=!signed;
+ $('signIn').textContent=signed?t('Refresh ranking','Обновить рейтинг'):t('Sign in with Telegram','Войти через Telegram');
+ $('publishScore').textContent=record?t('Update score','Обновить результат'):t('Join leaderboard','Вступить в рейтинг');
+ $('publishScore').disabled=!sessionScore.length||remoteState==='busy'||sessionScore.length<=(record?.score||0);
+ $('leaveBoard').hidden=!record;
+ $('leaveBoard').disabled=$('signIn').disabled=remoteState==='busy';
+ $('boardMsg').textContent=remoteState==='busy'?t('Checking…','Проверка…'):remoteState==='error'?t('Unable to verify. Reopen the Mini App in Telegram and retry.','Проверка не удалась. Заново откройте приложение в Telegram и повторите попытку.'):!signed?'':(record?record.name+' · '+record.score+'/6. ':'')+t('Only a fresh attempt from question 1 in this session counts.','Учитывается попытка с первого вопроса в этом сеансе.')+' '+sessionScore.length+'/6';
+ $('rankRows').replaceChildren();
+ ranking.forEach((x,i)=>{const line=document.createElement('div');line.className='row';line.style.cssText='padding:12px 0;border-bottom:1px solid #393149';const who=document.createElement('span'),points=document.createElement('b');who.textContent=(ranking.findIndex(y=>y.score===x.score)+1)+'. '+x.name;points.textContent=x.score+' / 6';line.append(who,points);$('rankRows').append(line)});
+}
+function cloudCall(method,...args){
+ return new Promise((resolve,reject)=>{
+ const timer=setTimeout(()=>reject(Error('timeout')),9000);
+ sdk.CloudStorage[method](cloudKey,...args,(err,value)=>{clearTimeout(timer);if(err)reject(err);else resolve(value)})
+ })
+}
+async function syncNow(){
+ if(!sdk||inFlight)return;
+ inFlight=true;cloudState='busy';updateCloud();
+ try{
+ const raw=await cloudCall('getItem');
+ if(raw!=null&&!/^[0-6]?$/.test(raw))throw Error();
+ let high=Number(raw||0);
+ if(high>completed&&(!autoSync||high>best)){
+ completed=high;review=false;miss=false;sessionScore=[];persist();practice()
+ }
+ while(best>high){const target=best;if(!await cloudCall('setItem',String(target)))throw Error();high=target}
+ cloudValue=high;cloudState='ok';autoSync=true
+ }catch{cloudState='error';autoSync=false}finally{inFlight=false;updateCloud()}
+}
+async function account(action){
+ if(!sdk||!endpoint||remoteState==='busy')return;
+ remoteState='busy';updateCloud();
+ try{
+ const response=await fetch(endpoint,{method:'POST',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),body:JSON.stringify({action,auth:sdk.initData,answers:action==='publish'?sessionScore:undefined})});
+ if(!response.ok)throw Error();
+ const d=await response.json();record=d.me;ranking=d.rows||[];signed=true;remoteState='ok'
+ }catch{remoteState='error'}finally{updateCloud()}
+}
+$('fresh').onclick=()=>{review=false;miss=false;$('restart').click();$('resume').click()};$('sync').onclick=syncNow;
+$('signIn').onclick=()=>account('read');
+$('publishScore').onclick=()=>account('publish');
+$('leaveBoard').onclick=()=>account('leave');
+$('lang').addEventListener('click',updateCloud);
+document.addEventListener('DOMContentLoaded',()=>{const tg=window.Telegram?.WebApp;if(tg?.initData){sdk=tg;verifySession(tg.initData).then(ok=>{tgState=ok?'ok':'failed';updateCloud()})}updateCloud()});
+updateCloud();
 </script></body></html>
