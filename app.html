@@ -189,7 +189,7 @@ async function verifySession(raw){
  return Number.isSafeInteger(JSON.parse(d.get('user')).id)&&await crypto.subtle.verify('Ed25519',pk,Uint8Array.from(atob(sig),x=>x.charCodeAt(0)),new TextEncoder().encode(msg))
  }catch{return false}
 }
-const endpoint='';
+const endpoint='https://aurex-learn-aurx.netlify.app/.netlify/functions/learn';
 const cloudKey='aurx_learn_best_v1';
 let sdk=null,cloudValue=null,cloudState='idle',autoSync=false,inFlight=false;
 let sessionScore=[],signed=false,record=null,ranking=[],remoteState='';
