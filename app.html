@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">
+<title>AUREX • Mini App</title><link rel="icon" href="AURX.png">
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#211637,transparent 520px),#090811;color:#faf9ff;font:15px/1.5 system-ui,sans-serif;margin:0;color-scheme:dark}main{max-width:760px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(44px + env(safe-area-inset-bottom))}header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}header b{letter-spacing:4px;margin-right:auto}img{border-radius:50%}button,a{display:inline-block;font:inherit;font-weight:600;color:#f2eeff;background:#262036;border:0;border-radius:13px;text-decoration:none;padding:12px 15px;cursor:pointer}button:hover,a:hover{filter:brightness(1.18)}nav{background:#100d1b;padding:5px;gap:3px;border-radius:16px;margin:22px 0 16px}nav button{flex:1;background:none;color:#c1b9d6;padding:11px 5px;font-size:14px}button[aria-pressed=true],.primary{background:#c7acff;color:#160a27}article,details{background:#14111f;border:1px solid #332a48;border-radius:22px;padding:20px;margin-bottom:14px}.hero{background:radial-gradient(ellipse at 105% 0,#563898,transparent 67%),linear-gradient(130deg,#211835,#13101d);position:relative;overflow:hidden}.hero:before{content:"";position:absolute;right:-76px;top:-102px;width:245px;height:245px;border-radius:50%;border:1px solid #d4aaff55;box-shadow:0 0 0 16px #d4aaff10,0 0 0 32px #d4aaff10,0 0 0 48px #d4aaff10;pointer-events:none}small,p,footer{color:#bbb3d1}small{font-size:13px}h1{font-size:clamp(26px,7vw,44px);letter-spacing:-1px;margin:10px 0;overflow-wrap:anywhere}h2{font-size:20px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.grid div{background:#191525;border-radius:16px;padding:15px;min-width:0}.grid b{display:block;font-size:19px;overflow-wrap:anywhere}code,input{display:block;background:#0b0912;color:#ddd1ff;border:1px solid #3b304d;border-radius:12px;padding:13px;width:100%;font:15px/1.55 monospace;overflow-wrap:anywhere;margin:12px 0}summary{cursor:pointer;font-weight:600}footer{font-size:13px;margin-top:24px}footer a{padding:8px 0;background:none;color:#cbbaff;margin-right:16px}#feedback{overflow-wrap:anywhere}#change{font-weight:bold}button:disabled{opacity:.6}a:focus-visible,button:focus-visible{outline:2px solid #78eee2}
+</style></head><body><main>
+<header><img src="AURX.png" alt="" width="44" height="44"><b>AUREX</b><button id="lang">RU</button></header>
+<nav><button data-tab="market" data-ru="Рынок">Market</button><button data-tab="check" data-ru="Сверка">Verify</button><button data-tab="learn" data-ru="Уроки">Learn</button></nav>
+<section id="market">
+<article class="hero"><small>AURX / USD　·　Solana</small><h1 id="price">—</h1><span id="change">—</span> <small data-ru="за 24 часа">over 24h</small></article>
+<div class="grid"><div><small data-ru="Ликвидность">Liquidity</small><b id="liq">—</b></div><div><small data-ru="Объём за 24 ч">24h volume</small><b id="volume">—</b></div></div>
+<article><h2 data-ru="Данные пула">Pool data</h2><small>Raydium · DEX Screener</small><p id="status" role="status"></p><div class="row"><button class="primary" id="refresh" data-ru="Обновить">Refresh</button><a id="chart" href="https://dexscreener.com/solana/aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL" data-ru="График ↗">Chart ↗</a></div></article>
+<article><label for="qty" data-ru="Оценка стоимости · AURX">Value estimate · AURX</label><input type="text" id="qty" inputmode="decimal" maxlength="22" value="1000"><h2 id="value">—</h2><small data-ru="По цене пула, без комиссий и проскальзывания. Реальная сумма обмена может отличаться.">Based on the pool price before fees and slippage. Actual proceeds can differ.</small></article>
+</section>
+<section id="check" hidden><article><h2 data-ru="Адрес токена AURX">AURX mint address</h2><code id="mint">aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL</code><div class="row"><button class="primary" id="copy" data-ru="Копировать">Copy mint</button><a href="https://solscan.io/token/aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL">Solscan ↗</a></div></article>
+<article><label for="candidate" data-ru="Вставьте публичный адрес токена Solana">Paste a public Solana token mint</label><input id="candidate" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="64" placeholder="Mint"><p role="status" id="feedback"></p><small data-ru="Сверка происходит на устройстве. Совпадение адреса не гарантирует безопасность сделки. Никогда не вводите секретные ключи.">Compared locally. A match does not guarantee a safe transaction. Never enter private keys.</small></article></section>
+<section id="learn" hidden><h2 data-ru="Solana за три урока">Solana in three lessons</h2>
+<details open><summary data-ru="01　Как отличить токены">01　Identifying a token</summary><p data-ru="Названия и тикеры могут повторяться. Скопируйте адрес mint из обозревателя и сравните все символы во вкладке «Сверка». Регистр важен.">Names and symbols can repeat. Copy the mint from an explorer and use Verify to compare every character. Capitalization matters.</p></details>
+<details><summary data-ru="02　Как прочитать транзакцию">02　Reading a transaction</summary><p data-ru="Найдите подпись транзакции в Solscan. Сначала проверьте статус, затем получателя, mint и изменение баланса. Комиссия в SOL указана отдельно.">Look up the signature on Solscan. Check the status, recipient, mint and balance changes. The network fee is shown separately in SOL.</p></details>
+<details><summary data-ru="03　Зачем нужна ликвидность">03　Understanding liquidity</summary><p data-ru="Пул содержит запасы двух активов. Чем больше доля обмена относительно запасов пула, тем сильнее может измениться цена. Объём за сутки отражает прошлые сделки.">A pool holds reserves of two assets. A swap that is large relative to the reserves can move the price substantially. Daily volume measures past trading activity.</p></details>
+<article><h2 data-ru="Проверка знаний">Quick check</h2><p data-ru="Что отличает два токена Solana с одинаковым названием?">What distinguishes two Solana tokens with identical names?</p><button id="wrong" data-ru="Логотип">Logo</button> <button id="right" data-ru="Адрес mint">Mint address</button><p role="status" id="answer"></p></article></section>
+<footer><a href="./" data-ru="Сайт ↗">Website ↗</a><a href="https://t.me/AUREX_Ecosystem">Telegram ↗</a><a href="https://x.com/AUREX_Ecosyste">X ↗</a><a href="https://t.me/AUREX_Ecosystem_bot" data-ru="Поддержка ↗">Support ↗</a><p data-ru="Кошелёк не требуется. Ликвидность может быть низкой. Возможна полная потеря средств.">No wallet required. Liquidity may be low. You can lose your entire investment.</p></footer></main>
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script>
+const $=id=>document.getElementById(id),mint=$('mint').textContent,links=document.querySelectorAll('a');
+let ru=navigator.language.startsWith('ru'),price=null,stamp='',state='load',quiz='';
+const t=(en,r)=>ru?r:en;
+for(const n of document.querySelectorAll('[data-ru]'))n.dataset.en=n.textContent;
+function show(tab){for(const b of document.querySelectorAll('[data-tab]')){const active=b.dataset.tab===tab;b.setAttribute('aria-pressed',active);$(b.dataset.tab).hidden=!active}}
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>show(b.dataset.tab);
+show('market');
+function feedback(){
+const c=$('candidate').value.trim(),ok=c===mint;
+$('feedback').textContent=!c?'':ok?t('Exact match with the project mint.','Полное совпадение с адресом проекта.'):t('Different address. Check the source.','Адрес отличается. Проверьте источник.');
+$('feedback').style.color=ok?'#76efd0':'#ffb6a5';
+$('answer').textContent=!quiz?'':quiz==='yes'?t('Correct. Compare the full mint.','Верно. Сверяйте адрес целиком.'):t('A logo can be copied. Try again.','Логотип можно скопировать. Попробуйте ещё раз.');
+$('status').textContent=state==='load'?t('Loading…','Загрузка…'):state==='ok'?t('Most liquid matching pool · fetched ','Пул с наибольшей ликвидностью · получено в ')+stamp:t('Data unavailable. Try again or open the chart.','Данные недоступны. Повторите запрос или откройте график.');
+}
+function localize(){document.documentElement.lang=ru?'ru':'en';$('lang').textContent=ru?'EN':'RU';for(const n of document.querySelectorAll('[data-ru]'))n.textContent=n.dataset[ru?'ru':'en'];feedback()}
+$('lang').onclick=()=>{ru=!ru;localize()};localize();
+$('wrong').onclick=()=>{quiz='no';feedback()};$('right').onclick=()=>{quiz='yes';feedback()};$('candidate').oninput=feedback;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(mint);$('copy').textContent=t('Copied','Скопировано')}catch{const range=document.createRange();range.selectNodeContents($('mint'));getSelection().removeAllRanges();getSelection().addRange(range);$('copy').textContent=t('Copy selection','Скопируйте текст')}};
+const money=v=>v==null||!Number.isFinite(+v)?'—':'$'+Number(v).toLocaleString('en-US',{maximumSignificantDigits:7});
+function estimate(){const v=$('qty').value.trim().replace(',','.');$('value').textContent=price&&/^\d+(\.\d+)?$/.test(v)?'≈ '+money(price*Number(v)):'—'}
+$('qty').oninput=estimate;
+async function refresh(){
+$('refresh').disabled=true;price=null;state='load';feedback();estimate();
+for(const id of ['price','liq','volume','change'])$(id).textContent='—';
+try{
+const res=await fetch('https://api.dexscreener.com/token-pairs/v1/solana/'+mint,{signal:AbortSignal.timeout(10000)});
+if(!res.ok)throw Error();
+const p=(await res.json()).filter(x=>x.chainId==='solana'&&x.baseToken?.address===mint&&x.dexId==='raydium').sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];
+if(!p||!(+p.priceUsd>0)||!Number.isFinite(+p.priceUsd))throw Error();
+price=+p.priceUsd;$('price').textContent=money(price);$('liq').textContent=money(p.liquidity?.usd);$('volume').textContent=money(p.volume?.h24);
+const v=p.priceChange?.h24;if(Number.isFinite(v)){$('change').textContent=(v>0?'+':'')+v+'%';$('change').style.color=v<0?'#ffb6a5':'#76efd0'}
+if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(p.pairAddress))$('chart').href='https://dexscreener.com/solana/'+p.pairAddress;
+stamp=new Date().toLocaleTimeString();state='ok'
+}catch{state='err'}finally{$('refresh').disabled=false;feedback();estimate()}}
+$('refresh').onclick=refresh;refresh();
+document.addEventListener('DOMContentLoaded',()=>{const tg=window.Telegram?.WebApp;if(!tg?.initData)return;tg.ready();tg.expand();for(const a of links)a.onclick=e=>{e.preventDefault();if(a.hostname==='t.me')tg.openTelegramLink(a.href);else tg.openLink(a.href)}});
+</script></body></html>
