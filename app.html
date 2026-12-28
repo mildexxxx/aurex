@@ -57,7 +57,7 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 #trialScore{width:100%;accent-color:#8aebce}
 #trialBox button,#memberCard button{margin:4px 0}
 #trialResult{border-left:3px solid #a78bfa;padding-left:12px}
-</style><style>#season{scroll-margin-top:84px;background:linear-gradient(140deg,#30274c,#15111f 75%)}#seasonAnswers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#seasonAnswers button{min-width:0;padding:12px 3px}#seasonAnswers .hit,#seasonStats{background:#193b36;color:#a3ffda;opacity:1}#seasonStats{margin-top:15px;border-radius:12px;padding:12px}#seasonAnswers .miss{outline:1px solid salmon}#seasonRows .row{padding:10px 0;border-bottom:1px solid #443958}#seasonTop summary{cursor:pointer}</style></head><body><main>
+</style><style>#season{scroll-margin-top:84px;background:linear-gradient(140deg,#30274c,#15111f 75%)}#seasonAnswers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#seasonAnswers button{min-width:0;padding:12px 3px}#seasonAnswers .hit,#seasonStats{background:#193b36;color:#a3ffda;opacity:1}#seasonStats{margin-top:15px;border-radius:12px;padding:12px}#seasonAnswers .miss{outline:1px solid salmon}#seasonRows .row{padding:10px 0;border-bottom:1px solid #443958}#seasonTop summary{cursor:pointer}</style><style>#reviewLab{scroll-margin-top:100px}#reviewLab button,#reviewJump{width:100%;margin:5px 0;text-align:left;white-space:normal}#reviewLab small{display:block;margin:10px 0}.reviewTopic{display:flex;justify-content:space-between;gap:8px;align-items:center}.reviewTopic b{font-size:12px;color:#b9a8fe}.reviewTopic.step1 b{color:#ffd091}.reviewTopic.step2 b{color:#76efd0}</style></head><body><main>
 <header><img src="AURX.png" alt="" width="44" height="44"><b>AUREX</b><span id="version">2.0</span><button id="lang">RU</button></header>
 <nav><button data-tab="market" data-ru="Рынок">Market</button><button data-tab="check" data-ru="Сверка">Verify</button><button data-tab="learn" data-ru="Уроки">Learn</button><button data-tab="profile" data-ru="Профиль">Profile</button></nav>
 <section id="market"><button id="clubGo"></button><button id="todayGo"><span data-ru="Задача дня">Daily challenge</span><span id="todayXp"></span></button><button id="teaser"><span data-ru="Шесть задач о Solana">Six Solana challenges</span><span id="badge"></span></button>
@@ -106,11 +106,11 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <button id="seasonAction" class="primary" hidden></button>
 <p id="seasonNotice" role="status"></p>
 <details id="seasonTop" hidden><summary data-ru="Рейтинг месяца · Топ-20">Monthly leaderboard · Top 20</summary><div id="seasonRows"></div></details>
-</article><article id="practice"><div class="row"><b data-ru="Практика">Practice</b><b id="score"></b></div>
+</article><button id="reviewJump"></button><article id="practice"><div class="row"><b data-ru="Практика">Practice</b><b id="score"></b></div>
 <progress id="meter" max="6" aria-label="Progress"></progress><h2 id="question" aria-live="polite"></h2>
 <div id="choices"></div><p id="why" role="status"></p>
 <button id="next" class="primary" hidden></button>
-<div id="finish" hidden><button id="resultProfile" data-ru="Мои достижения →">My achievements →</button><br><a id="share" class="primary" href="https://t.me/share/url" data-ru="Поделиться в Telegram ↗">Share on Telegram ↗</a> <button id="restart" data-ru="Пройти ещё раз">Try again</button></div>
+<div id="finish" hidden><button id="reviewFinish"></button><button id="resultProfile" data-ru="Мои достижения →">My achievements →</button><br><a id="share" class="primary" href="https://t.me/share/url" data-ru="Поделиться в Telegram ↗">Share on Telegram ↗</a> <button id="restart" data-ru="Пройти ещё раз">Try again</button></div>
 <small id="storageNote"></small></article><h2 data-ru="Solana за шесть уроков">Solana in six lessons</h2>
 <details open><summary data-ru="01　Как отличить токены">01　Identifying a token</summary><p data-ru="Названия и тикеры могут повторяться. Скопируйте адрес mint из обозревателя и сравните все символы во вкладке «Сверка». Регистр важен.">Names and symbols can repeat. Copy the mint from an explorer and use Verify to compare every character. Capitalization matters.</p></details>
 <details><summary data-ru="02　Как прочитать транзакцию">02　Reading a transaction</summary><p data-ru="Найдите подпись транзакции в Solscan. Сначала проверьте статус, затем получателя, mint и изменение баланса. Комиссия в SOL указана отдельно.">Look up the signature on Solscan. Check the status, recipient, mint and balance changes. The network fee is shown separately in SOL.</p></details>
@@ -125,7 +125,7 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <button id="memberBoard" class="primary" hidden data-ru="К рейтингу">Go to leaderboard</button>
 <button id="goSeason" data-ru="Задача сезона">Season puzzle</button> <button id="memberDemo" data-ru="Симулятор аирдропа">Airdrop simulator</button>
 </article>
-<article id="missions">
+<article id="reviewLab"></article><article id="missions">
 <div class="row"><b class="kicker" data-ru="Практика">Practice</b><b id="stepsTotal"></b></div>
 <h2 data-ru="Три учебные цели">Three learning goals</h2>
 <div id="missionList"></div>
@@ -461,7 +461,7 @@ $('question').textContent=done?t('All six challenges complete','Все шест�
 $('storageNote').textContent=local?t('Local progress saved. Open Profile for Telegram sync.','Прогресс сохранён. Синхронизация с Telegram доступна в профиле.'):t('Progress lasts until you close or reload this page.','Прогресс доступен до закрытия или перезагрузки страницы.');
 $('why').textContent=done?t('You can now check a mint, interpret a failed transaction and distinguish liquidity from volume.','Вы разобрались, как сверить адрес, прочитать статус транзакции и отличить ликвидность от объёма торгов.'):review?t('Correct. ','Верно. ')+t(...q[3]):miss?t('Try again. Check the lessons below.','Попробуйте ещё раз. Загляните в уроки ниже.'):'';
 $('share').href='https://t.me/share/url?url='+encodeURIComponent('https://mildexxxx.github.io/aurex/app.html?tab=learn')+'&text='+encodeURIComponent(t('Can you solve six Solana challenges?','Сможете решить шесть задач о Solana?'));
-if(!done&&!review)q[1].forEach((label,i)=>{const b=document.createElement('button');b.textContent=t(...label);b.onclick=()=>{if(i!==q[2]){miss=true;b.classList.add('retry');$('why').textContent=t('Try again. Check the lessons below.','Попробуйте ещё раз. Загляните в уроки ниже.');return}if(sessionScore.length===completed)sessionScore.push(i);completed++;review=true;miss=false;persist();practice();updateCloud();if(autoSync&&best>cloudValue)syncNow();$('next').focus({preventScroll:true})};$('choices').append(b)})
+if(!done&&!review)q[1].forEach((label,i)=>{const b=document.createElement('button');b.textContent=t(...label);b.onclick=()=>{if(i!==q[2]){miss=true;queueReview(completed);b.classList.add('retry');$('why').textContent=t('Try again. Check the lessons below.','Попробуйте ещё раз. Загляните в уроки ниже.');return}if(sessionScore.length===completed)sessionScore.push(i);completed++;review=true;miss=false;persist();practice();updateCloud();if(autoSync&&best>cloudValue)syncNow();$('next').focus({preventScroll:true})};$('choices').append(b)})
 }
 $('next').onclick=()=>{review=false;practice()};
 $('restart').onclick=()=>{completed=0;sessionScore=[];persist();practice();updateCloud()};
@@ -731,4 +731,51 @@ $('leaveBoard').onclick=()=>account('leave');
 $('lang').addEventListener('click',updateCloud);
 document.addEventListener('DOMContentLoaded',()=>{const tg=window.Telegram?.WebApp;if(tg?.initData){sdk=tg;verifySession(tg.initData).then(ok=>{tgState=ok?'ok':'failed';updateCloud()})}updateCloud()});
 updateCloud();
+function startReview(){
+ const cases=[
+ [['Mint address','Адрес токена'],['Two mints end in …zvL. One letter in the middle differs. Are they the same token?','Два адреса mint заканчиваются на …zvL. В середине отличается одна буква. Это один токен?'],['No, the full address must match','Нет, адреса должны совпасть целиком'],['Yes, the ending matches','Да, окончания совпадают'],['Even a single changed character breaks the match.','Даже один отличающийся символ означает, что адреса не совпадают.']],
+ [['Transaction','Транзакция'],['A wallet shows a fee. Where can you check whether the transfer arrived?','Кошелёк показал комиссию. Где проверить, прошёл ли перевод?'],['In the transaction status and balance changes','В статусе операции и изменениях баланса'],['In the fee amount','В размере комиссии'],['A fee alone cannot confirm delivery.','Само списание комиссии не подтверждает перевод.']],
+ [['Liquidity','Ликвидность'],['A pool holds $70 of each of two assets. Today’s volume is $320. What is its liquidity?','В пуле два актива по $70 каждый. Объём за сегодня — $320. Сколько в пуле ликвидности?'],['$140','$140'],['$320','$320'],['Add both reserves. Volume counts past trades.','Складываем стоимость обоих резервов. Объём учитывает прошедшие сделки.']],
+ [['Price impact','Влияние на цену'],['A calculator shows $80 at spot and $53 after a simulated swap. Which accounts for pool depth?','Калькулятор показывает $80 по текущей цене и $53 по модели обмена. Какая оценка учитывает глубину пула?'],['$53','$53'],['$80','$80'],['The model accounts for the reserves. The output may still change.','Модель учитывает резервы. Фактическая сумма ещё может измениться.']],
+ [['Listings','Листинг'],['A directory shows a token logo but no price. Does that confirm trading on an exchange?','В каталоге есть логотип токена, но нет цены. Это подтверждает торги на бирже?'],['No, check the exchange itself','Нет, нужно проверить саму биржу'],['Yes, the logo confirms it','Да, логотип это подтверждает'],['A directory profile alone cannot establish where trading is available.','По одной карточке в каталоге нельзя установить, где идут торги.']],
+ [['Wallet safety','Защита кошелька'],['A quiz asks you to sign an unexplained wallet transaction to view your score. What do you do?','Для просмотра результата теста просят подписать непонятную транзакцию. Что делать?'],['Decline and leave the page','Отказаться и закрыть страницу'],['Sign to unlock the score','Подписать для просмотра баллов'],['AUREX practice works without a wallet signature.','Для практики в AUREX подпись кошелька не требуется.']]
+ ];
+ const key='aurx.review.v1', panel=$('reviewLab');
+ let marks=cases.map(()=>0),stored=true,active=-1,answer=-1,flip=false;
+ try{const old=JSON.parse(localStorage.getItem(key));if(Array.isArray(old))marks=marks.map((_,i)=>[1,2].includes(old[i])?old[i]:0)}catch{stored=false}
+ function mark(i,v){marks[i]=v;try{localStorage.setItem(key,JSON.stringify(marks))}catch{stored=false}}
+ function node(tag,label){const el=document.createElement(tag);el.textContent=label;return el}
+ function button(label,fn){const b=node('button',label);b.onclick=fn;return b}
+ function open(i){active=i;answer=-1;flip=Math.random()<.5;draw()}
+ function draw(){
+ const pending=marks.filter(v=>v===1).length,done=marks.filter(v=>v===2).length;
+ $('reviewJump').textContent=t('Review','Повторение')+' · '+done+'/6 →';
+ $('reviewFinish').textContent=t('Review mistakes','Работа над ошибками')+' · '+pending+' →';
+ panel.replaceChildren(node('h2',t('Review practice','Работа над ошибками')));
+ const stat=node('small',t('Completed ','Пройдено ')+done+'/6 · '+t('To revisit ','Повторить ')+pending);
+ panel.append(stat);
+ if(active===-1){
+ panel.append(node('p',t('New mistakes from the course appear first. You can practise any topic.','Ошибки из курса появятся в начале списка. Можно выбрать любую тему.')));
+ for(const i of [1,0,2].flatMap(v=>marks.flatMap((m,i)=>m===v?[i]:[]))){
+ const b=button(t(...cases[i][0]),()=>open(i));
+ b.append(node('b',[t('Start','Начать'),t('Retry','Повторить'),t('Done ✓','Готово ✓')][marks[i]]));b.className='reviewTopic step'+marks[i];panel.append(b)}
+ }else{
+ const c=cases[active];panel.append(node('h3',t(...c[1])));
+ for(const n of flip?[3,2]:[2,3]){
+ const b=button(t(...c[n]),()=>{answer=n;mark(active,n===2?2:1);draw()});b.disabled=answer!==-1;
+ if(answer===n)b.style.borderColor=n===2?'#76efd0':'#ffb6a5';panel.append(b)}
+ if(answer!==-1){
+ const msg=node('p',(answer===2?t('Correct. ','Верно. '):t('Try again. ','Попробуйте ещё раз. '))+t(...c[4]));msg.setAttribute('role','status');panel.append(msg);
+ const next=marks.includes(1)?marks.indexOf(1):marks.indexOf(0);
+ if(next>=0)panel.append(button(answer===2?t('Next topic','Следующая тема'):t('Try again','Повторить'),()=>open(answer===2?next:active)))}
+ panel.append(button(t('All topics','Все темы'),()=>open(-1)))}
+ panel.append(node('small',stored?t('Saved on this device. No ranking points.','Сохраняется на этом устройстве. Без баллов рейтинга.'):t('Session only. No ranking points.','Только на время сеанса. Без баллов рейтинга.')))
+ }
+ function jump(){show('profile');open(-1);panel.scrollIntoView({block:'start'})}
+ $('reviewJump').onclick=$('reviewFinish').onclick=jump;
+ $('lang').addEventListener('click',draw);draw();
+ if(initial==='review')jump();
+ return i=>{mark(i,1);open(-1)}
+}
+const queueReview=startReview();
 </script></body></html>
