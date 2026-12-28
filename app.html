@@ -11,6 +11,14 @@
 #orderSplit div{height:100%;background:#76efd0}
 #poolActivity{font-variant-numeric:tabular-nums;margin:14px 0}
 #poolActivity small{display:block;margin-top:6px}
+@media(max-width:420px){
+  #market .grid{gap:8px}
+  #market .grid>div{padding:12px 10px}
+  #market .grid b{font-size:clamp(15px,4.5vw,18px);font-variant-numeric:tabular-nums}
+  #market .grid small{display:block;min-height:3em}
+  #market input{font-size:16px}
+  nav button{min-height:44px}
+}
 </style><style>
 [hidden]{display:none!important}#practice{background:linear-gradient(150deg,#302247,#15101f 70%)}progress{width:100%;height:10px;accent-color:#89edcf;margin:10px 0 15px}
 #choices{display:grid;gap:9px}#choices button{text-align:left;border:1px solid #594678;background:#211932}#choices button:hover{border-color:#bca3ff}#choices button.retry{border-color:#ffa491}#practice h2{font-size:19px;line-height:1.4}#why{color:#b4f6df}#practice small{display:block;margin-top:14px}#practice a{margin:0 0 10px}#teaser{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(120deg,#211836,#392458);padding:14px 18px;border-radius:16px;margin-bottom:14px;width:100%;text-align:left}#badge{white-space:nowrap;color:#bafbe8}
@@ -267,7 +275,17 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <script>
 const $=id=>document.getElementById(id),mint=$('mint').textContent,links=document.querySelectorAll('a');
-let ru=navigator.language.startsWith('ru'),price=null,state='load';
+function uiPreference(name,allowed,fallback){
+  try{
+    const saved=localStorage.getItem('aurx.ui.'+name);
+    if(allowed.includes(saved))return saved;
+  }catch{}
+  return fallback;
+}
+function rememberUI(name,value){
+  try{localStorage.setItem('aurx.ui.'+name,value)}catch{}
+}
+let ru=uiPreference('language',['en','ru'],navigator.language.startsWith('ru')?'ru':'en')==='ru',price=null,state='load';
 const t=(en,r)=>ru?r:en;
 for(const n of document.querySelectorAll('[data-ru]'))n.dataset.en=n.textContent;
 function show(tab){for(const b of document.querySelectorAll('[data-tab]')){const active=b.dataset.tab===tab;b.setAttribute('aria-pressed',active);$(b.dataset.tab).hidden=!active}}
@@ -296,7 +314,7 @@ else{
 $('status').textContent=state==='load'?t('Loading…','Загрузка…'):state==='ok'?marketSource+t(' · fetched ',' · получено в ')+marketTime:t('Data unavailable. Try again or open the chart.','Данные недоступны. Повторите запрос или откройте график.');
 }
 function localize(){document.documentElement.lang=ru?'ru':'en';$('lang').textContent=ru?'EN':'RU';for(const n of document.querySelectorAll('[data-ru]'))n.textContent=n.dataset[ru?'ru':'en'];feedback()}
-$('lang').onclick=()=>{ru=!ru;localize()};localize();
+$('lang').onclick=()=>{ru=!ru;rememberUI('language',ru?'ru':'en');localize()};localize();
 $('candidate').oninput=feedback;
 $('resetCheck').onclick=()=>{$('candidate').value='';$('shareState').textContent='';feedback();$('candidate').focus()};
 $('shareCheck').onclick=async()=>{
@@ -368,8 +386,9 @@ async function readMarket(){
     return snapshot('Raydium',solUsd/pool.price,pool.tvl,pool.day?.volume,null,null,pool.feeRate===0.0025?pool.mintAmountB:null,pool.mintAmountA);
   }
 }
-let marketWindow='h24', marketData=null;
+let marketWindow=uiPreference('range',['m5','h1','h6','h24'],'h24'), marketData=null;
 function drawWindow(){
+  for(const b of $('marketRanges').children)b.setAttribute('aria-pressed',String(b.dataset.window===marketWindow));
   const key=marketWindow, data=marketData?.windows || marketData;
   const interval=document.querySelector('#marketRanges [data-window="'+key+'"]').textContent;
   $('rangeLabel').textContent=t('over ','за ')+interval;
@@ -393,7 +412,7 @@ function drawWindow(){
 }
 for(const btn of document.querySelectorAll('#marketRanges button'))btn.onclick=()=>{
   marketWindow=btn.dataset.window;
-  for(const b of $('marketRanges').children)b.setAttribute('aria-pressed',String(b===btn));
+  rememberUI('range',marketWindow);
   drawWindow();
 };
 $('lang').addEventListener('click',drawWindow);
