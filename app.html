@@ -128,7 +128,7 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <div style="height:6px;background:#413650;border-radius:6px;overflow:hidden;margin:14px 0 6px"><div id="simBar" style="height:100%;width:0;background:#76efd0"></div></div>
 <small data-ru="Разница с текущей ценой с учётом комиссии">Shortfall from spot including fee</small> <b id="simDiff">—</b>
 <p id="simHint" role="status"></p>
-<small data-ru="Модель одного пула с комиссией 0,25%. Без сетевых сборов и изменений резервов до исполнения. Итог может отличаться.">Single-pool model with a 0.25% fee. Excludes network fees and changes in reserves before execution. Actual proceeds may differ.</small></article>
+<small data-ru="Модель одного пула с комиссией 0,25%, округление до целых AURX. Без сетевых сборов и изменений резервов до исполнения. Итог может отличаться.">Single-pool model with a 0.25% fee rounded to whole AURX units. Excludes network fees and changes in reserves before execution. Actual proceeds may differ.</small></article>
 </section>
 <section id="check" hidden><article><h2 data-ru="Адрес токена AURX">AURX mint address</h2><code id="mint">aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL</code><div class="row"><button class="primary" id="copy" data-ru="Копировать">Copy mint</button><a href="https://solscan.io/token/aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL">Solscan ↗</a></div></article>
 <article><label for="candidate" data-ru="Вставьте публичный адрес токена Solana">Paste a public Solana token mint</label><input id="candidate" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="160" aria-describedby="feedback" placeholder="Mint"><p role="status" id="feedback"></p><div id="compareBox" hidden><small data-ru="Адрес проекта · выделены отличия">Project mint · differences highlighted</small><code id="diffMint" dir="ltr"></code></div><div class="row" id="checkActions"><button type="button" id="resetCheck" data-ru="Очистить">Clear</button><button type="button" id="shareCheck" data-ru="Скопировать ссылку на сверку">Copy verification link</button></div><small role="status" id="shareState"></small><small data-ru="Сверка происходит на устройстве. Совпадение адреса не гарантирует безопасность сделки. Никогда не вводите секретные ключи.">Compared locally. A match does not guarantee a safe transaction. Never enter private keys.</small></article>
@@ -325,23 +325,37 @@ $('shareCheck').onclick=async()=>{
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(mint);$('copy').textContent=t('Copied','Скопировано')}catch{const range=document.createRange();range.selectNodeContents($('mint'));getSelection().removeAllRanges();getSelection().addRange(range);$('copy').textContent=t('Copy selection','Скопируйте текст')}};
 const money=v=>v==null||!Number.isFinite(+v)?'—':'$'+Number(v).toLocaleString('en-US',{maximumSignificantDigits:7});
 let reserves=null;
+const maxSwapAmount=100000000,swapFeeBps=25;
+function parseSwapAmount(raw){
+ if(!/^\\d+$/.test(raw))return null;
+ const q=Number(raw);
+ return Number.isSafeInteger(q)&&q>=1&&q<=maxSwapAmount?q:null;
+}
 function estimate(){
- const raw=$('qty').value.trim(),q=Number(raw);
+ const raw=$('qty').value.trim(),q=parseSwapAmount(raw),valid=q!==null;
  for(const id of ['value','simOut','simUsd','simDiff'])$(id).textContent='—';
  $('simBar').style.width='0%';
+ $('qty').setAttribute('aria-invalid',String(raw!==''&&!valid));
  const hint=$('simHint');
- if(!/^\d+$/.test(raw)||q<1||q>100000000){hint.textContent=t('Enter 1 to 100,000,000 whole AURX.','Введите целое число от 1 до 100 000 000 AURX.');return}
+ if(!valid){hint.textContent=t('Enter 1 to 100,000,000 whole AURX.','Введите целое число от 1 до 100 000 000 целых AURX.');return}
  if(price)$('value').textContent='≈ '+money(price*q);
- if(!price||!reserves){hint.textContent=t('Waiting for pool reserves.','Ожидание данных о резервах пула.');return}
- const {x,y}=reserves;
- const net=q-Math.ceil(q/400);
+ const {x,y}=reserves||{};
+ if(!price||!Number.isFinite(x)||x<=0||!Number.isFinite(y)||y<=0){
+  hint.textContent=t('Waiting for verified pool reserves.','Ожидание проверенных данных о резервах пула.');return
+ }
+ const fee=Math.floor(q*swapFeeBps/10000),net=q-fee;
  const out=Math.floor(y*net/(x+net)*1e9)/1e9;
- const ratio=Math.min(1,out/(q*y/x));
+ const spotOut=q*y/x,usd=out*price*x/y;
+ if(!Number.isFinite(out)||out<0||!Number.isFinite(spotOut)||spotOut<=0||!Number.isFinite(usd)){
+  hint.textContent=t('The pool data cannot produce a safe estimate. Refresh and try again.','По данным пула нельзя безопасно рассчитать оценку. Обновите данные и повторите.');return
+ }
+ const ratio=Math.max(0,Math.min(1,out/spotOut));
  $('simOut').textContent='≈ '+out.toLocaleString(ru?'ru-RU':'en-US',{maximumFractionDigits:9})+' SOL';
- $('simUsd').textContent='≈ '+money(out*price*x/y);
+ $('simUsd').textContent='≈ '+money(usd);
  $('simDiff').textContent=((1-ratio)*100).toFixed(2)+'%';
  $('simBar').style.width=(100*ratio)+'%';
- hint.textContent=!out?t('Amount too small after fee rounding.','После округления комиссии сумма слишком мала.'):ratio<0.9?t('The trade is large relative to the pool. Its average price falls as the amount increases.','Объём обмена велик относительно пула. Чем больше сумма, тем ниже средняя цена обмена.'):'';
+ const stale=t('Using the last verified pool snapshot.','Используются последние проверенные данные пула.');
+ hint.textContent=state==='stale'?stale:!out?t('Amount too small after fee rounding.','После округления комиссии сумма слишком мала.'):ratio<0.9?t('The trade is large relative to the pool. Its average price falls as the amount increases.','Объём обмена велик относительно пула. Чем больше сумма, тем ниже средняя цена обмена.'):'';
 }
 $('lang').addEventListener('click',estimate);
 for(const btn of document.querySelectorAll('#simulator [data-size]'))btn.onclick=()=>{$('qty').value=btn.dataset.size;estimate()};
