@@ -57,7 +57,21 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 #trialScore{width:100%;accent-color:#8aebce}
 #trialBox button,#memberCard button{margin:4px 0}
 #trialResult{border-left:3px solid #a78bfa;padding-left:12px}
-</style><style>#season{scroll-margin-top:84px;background:linear-gradient(140deg,#30274c,#15111f 75%)}#seasonAnswers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#seasonAnswers button{min-width:0;padding:12px 3px}#seasonAnswers .hit,#seasonStats{background:#193b36;color:#a3ffda;opacity:1}#seasonStats{margin-top:15px;border-radius:12px;padding:12px}#seasonAnswers .miss{outline:1px solid salmon}#seasonRows .row{padding:10px 0;border-bottom:1px solid #443958}#seasonTop summary{cursor:pointer}</style><style>#reviewLab{scroll-margin-top:100px}#reviewLab button,#reviewJump{width:100%;margin:5px 0;text-align:left;white-space:normal}#reviewLab small{display:block;margin:10px 0}.reviewTopic{display:flex;justify-content:space-between;gap:8px;align-items:center}.reviewTopic b{font-size:12px;color:#b9a8fe}.reviewTopic.step1 b{color:#ffd091}.reviewTopic.step2 b{color:#76efd0}</style></head><body><main>
+</style><style>#season{scroll-margin-top:84px;background:linear-gradient(140deg,#30274c,#15111f 75%)}#seasonAnswers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#seasonAnswers button{min-width:0;padding:12px 3px}#seasonAnswers .hit,#seasonStats{background:#193b36;color:#a3ffda;opacity:1}#seasonStats{margin-top:15px;border-radius:12px;padding:12px}#seasonAnswers .miss{outline:1px solid salmon}#seasonRows .row{padding:10px 0;border-bottom:1px solid #443958}#seasonTop summary{cursor:pointer}</style><style>#reviewLab{scroll-margin-top:100px}#reviewLab button,#reviewJump{width:100%;margin:5px 0;text-align:left;white-space:normal}#reviewLab small{display:block;margin:10px 0}.reviewTopic{display:flex;justify-content:space-between;gap:8px;align-items:center}.reviewTopic b{font-size:12px;color:#b9a8fe}.reviewTopic.step1 b{color:#ffd091}.reviewTopic.step2 b{color:#76efd0}</style><style>
+#friends{scroll-margin-top:96px}
+#teamMonth{background:linear-gradient(125deg,#261e43,#121426);border:1px solid #493775;border-radius:18px;padding:16px;margin:16px 0}
+#teamMonth .teamLine{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+#teamMonth h3{margin:0;font-size:17px;text-transform:capitalize}
+#teamTotal{font-size:23px;color:#80f0d6;font-variant-numeric:tabular-nums}
+#teamTrack{display:flex;gap:5px;margin:15px 0}
+#teamTrack i{flex:1;height:6px;border-radius:4px;background:#43395a}
+#teamTrack .filled{background:#80f0d6}
+#teamAwards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#teamAwards span{background:#151429;text-align:center;padding:10px 2px;border-radius:10px;color:#b4aeca;font-size:12px;overflow-wrap:anywhere}
+#teamAwards b{display:block;margin-bottom:4px;font-size:16px}
+#teamAwards .earned{background:#153638;color:#94f4da}
+#teamGoal{font-size:14px;margin:12px 0}
+</style></head><body><main>
 <header><img src="AURX.png" alt="" width="44" height="44"><b>AUREX</b><span id="version">2.0</span><button id="lang">RU</button></header>
 <nav><button data-tab="market" data-ru="Рынок">Market</button><button data-tab="check" data-ru="Сверка">Verify</button><button data-tab="learn" data-ru="Уроки">Learn</button><button data-tab="profile" data-ru="Профиль">Profile</button></nav>
 <section id="market"><button id="clubGo"></button><button id="todayGo"><span data-ru="Задача дня">Daily challenge</span><span id="todayXp"></span></button><button id="teaser"><span data-ru="Шесть задач о Solana">Six Solana challenges</span><span id="badge"></span></button>
@@ -123,7 +137,7 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <p id="memberNext"></p>
 <a id="memberBot" href="https://t.me/AUREX_Ecosystem_bot" data-ru="Открыть бота ↗">Open bot ↗</a>
 <button id="memberBoard" class="primary" hidden data-ru="К рейтингу">Go to leaderboard</button>
-<button id="goSeason" data-ru="Задача сезона">Season puzzle</button> <button id="memberDemo" data-ru="Симулятор аирдропа">Airdrop simulator</button>
+<button id="teamOpen" data-ru="Командный зачёт">Team challenge</button> <button id="goSeason" data-ru="Задача сезона">Season puzzle</button> <button id="memberDemo" data-ru="Симулятор аирдропа">Airdrop simulator</button>
 </article>
 <article id="reviewLab"></article><article id="missions">
 <div class="row"><b class="kicker" data-ru="Практика">Practice</b><b id="stepsTotal"></b></div>
@@ -134,6 +148,12 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <article id="friends">
 <div class="row"><b class="kicker" data-ru="Приглашения">Invitations</b><b id="replyCount"></b></div>
 <h2 data-ru="Решайте вместе">Learn together</h2>
+<div id="teamMonth">
+<div class="teamLine"><h3 id="teamDate"></h3><strong id="teamTotal"></strong></div>
+<div id="teamTrack" aria-hidden="true"></div><div id="teamAwards"></div>
+<p id="teamGoal" role="status"></p>
+<small data-ru="Каждый код ответа учитывается один раз за месяц по Москве. Значки хранятся в этом браузере и не дают баллов в рейтинге." >Each reply code counts once per Moscow calendar month. Badges stay in this browser and give no leaderboard points.</small>
+</div>
 <p data-ru="Пришлите другу ссылку. После задачи дня он сможет отправить вам ответную ссылку. Откройте её в этом браузере и подтвердите результат.">Send the link to a friend. After today’s question they can send a link back. Open it in this browser and accept the result.</p>
 <div class="row"><a id="inviteTG" class="primary" target="_blank" rel="noopener noreferrer" data-ru="Пригласить в Telegram ↗">Invite via Telegram ↗</a><button id="copyInvite" data-ru="Копировать ссылку">Copy link</button></div>
 <p id="copyNote" role="status"></p><small id="clubWarn"></small><p id="inviteNotice" role="status"></p><button hidden id="acceptReply" data-ru="Засчитать ответ">Accept result</button>
@@ -480,14 +500,30 @@ function setupClub(){
  let host=params.get('ref'),reply=params.get('reply'),sender=params.get('for');
  if(!valid.test(host))host=null;
  if(!valid.test(reply)||!valid.test(sender))reply=null;
+ const monthKey=day=>new Date(day*dayMs).toISOString().slice(0,7);
+ const period=params.get('month');
  const invite=base+'?tab=daily#ref='+id;
  const share=(url,txt)=>'https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(txt);
- function results(){
-  try{let r=JSON.parse(read('results'));if(Array.isArray(r))return r.filter(x=>valid.test(x))}catch{}
+ function results(k='results'){
+  try{let r=JSON.parse(read(k));if(Array.isArray(r))return r.filter(x=>valid.test(x))}catch{}
   return []
  }
  let replies=new Set(results()),safe=read('safe'),attempt=false;
  function jump(tab,block){show(tab);$(block).scrollIntoView({block:'start'})}
+ $('teamOpen').onclick=()=>jump('profile','friends');
+ function teamView(day,count){
+  $('teamDate').textContent=new Date(day*dayMs).toLocaleDateString(ru?'ru-RU':'en-US',{month:'long',year:'numeric',timeZone:'UTC'});
+  $('teamTotal').textContent=count>5?t('Replies: ','Ответов: ')+count:count+' / 5';
+  const track=$('teamTrack'),awards=$('teamAwards');track.replaceChildren();awards.replaceChildren();
+  for(let i=0;i<5;i++){const line=document.createElement('i');if(i<count)line.className='filled';track.append(line)}
+  for(const [at,label] of [[1,t('Duo','Дуэт')],[3,t('Squad','Команда')],[5,t('League','Лига')]]){
+   const box=document.createElement('span'),num=document.createElement('b');
+   if(count>=at)box.className='earned';
+   num.textContent=(count>=at?'✓ ':'')+at;box.append(num,label);awards.append(box)
+  }
+  const next=[1,3,5].find(x=>x>count);
+  $('teamGoal').textContent=next?t('Replies to next badge: ','До следующего значка осталось ответов: ')+(next-count):t('All three badges earned this month!','Все три значка за месяц получены!');
+ }
  $('clubGo').onclick=()=>jump('profile','missions');
  $('inviteTG').href=share(invite,t('Try today’s Solana question with me.','Давай вместе решим задачу дня по Solana.'));
  function copy(btn,url,msg){$(btn).onclick=async()=>{try{await navigator.clipboard.writeText(url);$(msg).textContent=t('Link copied.','Ссылка скопирована.')}catch{$(msg).textContent=url}}}
@@ -514,27 +550,39 @@ function setupClub(){
  $('replyActions').hidden=same||!solved;
  if(solved&&!same){
  let receipt=read('return.'+host);if(!valid.test(receipt)){receipt=random();save('return.'+host,receipt)}
- const url=base+'?tab=profile#for='+host+'&reply='+receipt;
+ const url=base+'?tab=profile#for='+host+'&reply='+receipt+'&month='+monthKey(day);
  $('replyTG').href=share(url,t('I solved the AUREX challenge. Here is my result.','Я решил задачу AUREX. Вот мой результат.'));
  copy('copyReply',url,'replyNote')
  }}
  for(const x of results())replies.add(x);
- $('replyCount').textContent=t('Replies: ','Ответов: ')+replies.size;
+ const current=monthKey(day),monthly=new Set(results('month.'+current));
+ teamView(day,monthly.size);
+ $('replyCount').textContent=t('All time: ','За всё время: ')+replies.size;
  $('acceptReply').hidden=true;
  let note='';
  if(reply){
  if(sender!==id)note=t('Open this reply in the browser that created the invitation.','Откройте ответ в браузере, где создали приглашение.');
- else if(replies.has(reply))note=t('This reply is already counted.','Этот ответ уже учтён.');
+ else if(period!==null&&period!==current)note=t('This link is outside the current month. Ask for a fresh result.','Ссылка за другой месяц. Попросите друга прислать новый результат.');
+ else if(period===null?replies.has(reply):monthly.has(reply))note=t('This reply is already counted.','Этот ответ уже учтён.');
+ else if(period===null){note=t('Legacy link. Accept only a known reply. It counts towards the all-time total only.','Старая ссылка. Принимайте только знакомый ответ. Он попадёт лишь в общий зачёт.');$('acceptReply').hidden=false}
  else{note=t('New reply. Accept it only if you recognise the sender.','Новый ответ. Засчитайте его, только если знаете отправителя.');$('acceptReply').hidden=false}
  }
  $('inviteNotice').textContent=note;
  $('clubWarn').textContent=volatile?t('Storage unavailable. Results last only until reload.','Хранилище недоступно. Результаты сохранятся только до перезагрузки.'):'';
  }
- $('acceptReply').onclick=()=>{if(reply&&sender===id&&!replies.has(reply)){for(const x of results())replies.add(x);replies.add(reply);save('results',JSON.stringify([...replies]));draw()}};
- window.addEventListener('storage',e=>{if(e.key===prefix+'results')draw()});
+ $('acceptReply').onclick=()=>{
+  const current=monthKey(moscowDay());
+  if(!reply||sender!==id||period!==null&&period!==current){draw();return}
+  const k='month.'+current,monthly=new Set(results(k));
+  for(const x of results())replies.add(x);
+  if(period!==null&&!monthly.has(reply)){monthly.add(reply);save(k,JSON.stringify([...monthly]))}
+  if(!replies.has(reply)){replies.add(reply);save('results',JSON.stringify([...replies]))}
+  draw()
+ };
+ window.addEventListener('storage',e=>{if(e.key===prefix+'results'||e.key===prefix+'month.'+monthKey(moscowDay()))draw()});
  window.addEventListener('hashchange',()=>{if(/^#(ref|for)=/.test(location.hash))location.reload()});
  draw();
- if(reply)jump('profile','friends');
+ if(reply||initial==='team')jump('profile','friends');
  if(initial==='season')jump('learn','season');
  if(initial==='airdrop')jump('profile','dropInfo');
  if(initial==='missions')jump('profile','missions');
