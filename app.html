@@ -328,7 +328,7 @@ const money=v=>v==null||!Number.isFinite(+v)?'—':'$'+Number(v).toLocaleString(
 let reserves=null;
 const maxSwapAmount=100000000,swapFeeBps=25;
 function parseSwapAmount(raw){
- if(!/^\\d+$/.test(raw))return null;
+ if(!/^\d+$/.test(raw))return null;
  const q=Number(raw);
  return Number.isSafeInteger(q)&&q>=1&&q<=maxSwapAmount?q:null;
 }
