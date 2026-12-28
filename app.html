@@ -63,7 +63,7 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <section id="market"><button id="clubGo"></button><button id="todayGo"><span data-ru="Задача дня">Daily challenge</span><span id="todayXp"></span></button><button id="teaser"><span data-ru="Шесть задач о Solana">Six Solana challenges</span><span id="badge"></span></button>
 <article class="hero"><small>AURX / USD　·　Solana</small><h1 id="price">—</h1><span id="change">—</span> <small data-ru="за 24 часа">over 24h</small></article>
 <div class="grid"><div><small data-ru="Ликвидность">Liquidity</small><b id="liq">—</b></div><div><small data-ru="Объём за 24 ч">24h volume</small><b id="volume">—</b></div></div>
-<article><h2 data-ru="Данные пула">Pool data</h2><small>AURX / SOL · Raydium</small><p id="status" role="status"></p><div class="row"><button class="primary" id="refresh" data-ru="Обновить">Refresh</button><a id="chart" href="https://dexscreener.com/solana/4AJ3WYnVDcAUXAeNqWdouqLdhQks1aaMNDA26w6w7TgR" data-ru="График ↗">Chart ↗</a></div></article>
+<article><h2 data-ru="Данные пула">Pool data</h2><small>AURX / SOL · Raydium</small><p><span data-ru="Покупки / продажи за 24 ч">24h buys / sells</span> · <b id="tradeCounts">—</b></p><small data-ru="Автообновление каждые 30 с">Auto-refresh every 30s</small><p id="status" role="status"></p><div class="row"><button class="primary" id="refresh" data-ru="Обновить">Refresh</button><a id="chart" href="https://dexscreener.com/solana/4AJ3WYnVDcAUXAeNqWdouqLdhQks1aaMNDA26w6w7TgR" data-ru="График ↗">Chart ↗</a></div></article>
 <article><label for="qty" data-ru="Оценка стоимости · AURX">Value estimate · AURX</label><input type="text" id="qty" inputmode="numeric" maxlength="9" value="1000"><h2 id="value">—</h2><small data-ru="Оценка целых AURX по текущей цене. При продаже сумма может быть значительно ниже из-за влияния сделки на цену и комиссий.">Spot value of whole AURX. Sale proceeds may be much lower due to price impact and fees.</small></article>
 </section>
 <section id="check" hidden><article><h2 data-ru="Адрес токена AURX">AURX mint address</h2><code id="mint">aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL</code><div class="row"><button class="primary" id="copy" data-ru="Копировать">Copy mint</button><a href="https://solscan.io/token/aMpAUEe7jf6uLhCviMw3MvwHDB9AYJGXdrZDWPynzvL">Solscan ↗</a></div></article>
@@ -241,8 +241,9 @@ async function readMarket(){
   function numeric(x){
     return (typeof x==='number'||(typeof x==='string'&&x.trim()!==''))&&Number.isFinite(Number(x));
   }
-  function snapshot(source,price,liq,volume,change){
+  function snapshot(source,price,liq,volume,change,trades){
     if(!numeric(price)||price<=0||!numeric(liq)||liq<=0)throw Error('Invalid pool data');
+    $('tradeCounts').textContent=[trades?.buys,trades?.sells].every(v=>Number.isSafeInteger(v)&&v>=0)?trades.buys+' / '+trades.sells:'—';
     marketSource=source;
     marketTime=new Date().toLocaleTimeString();
     return {priceUsd:Number(price),liquidity:{usd:Number(liq)},volume:{h24:numeric(volume)&&volume>=0?Number(volume):null},priceChange:{h24:numeric(change)?Number(change):null}};
@@ -251,7 +252,7 @@ async function readMarket(){
     const {pair}=await request('https://api.dexscreener.com/latest/dex/pairs/solana/'+aurxPool);
     if(pair?.chainId!=='solana'||pair.dexId!=='raydium'||pair.pairAddress!==aurxPool||
        pair.baseToken?.address!==mint||pair.quoteToken?.address!==wrappedSol)throw Error('Pool mismatch');
-    return snapshot('DEX Screener',pair.priceUsd,pair.liquidity?.usd,pair.volume?.h24,pair.priceChange?.h24);
+    return snapshot('DEX Screener',pair.priceUsd,pair.liquidity?.usd,pair.volume?.h24,pair.priceChange?.h24,pair.txns?.h24);
   }catch{
     const [pools,prices]=await Promise.all([
       request('https://api-v3.raydium.io/pools/info/ids?ids='+aurxPool),
@@ -265,8 +266,8 @@ async function readMarket(){
   }
 }
 async function refresh(){
-$('refresh').disabled=true;price=null;state='load';feedback();estimate();
-for(const id of ['price','liq','volume','change'])$(id).textContent='—';
+if($('refresh').disabled)return;
+$('refresh').disabled=true;
 try{
 
 const p=await readMarket();
@@ -275,8 +276,19 @@ price=+p.priceUsd;$('price').textContent=money(price);$('liq').textContent=money
 const v=p.priceChange?.h24;if(Number.isFinite(v)){$('change').textContent=(v>0?'+':'')+v+'%';$('change').style.color=v<0?'#ffb6a5':'#76efd0'}
 
 state='ok'
-}catch{state='err'}finally{$('refresh').disabled=false;feedback();estimate()}}
-$('refresh').onclick=refresh;refresh();
+}catch{state='err';price=null;for(const id of ['price','liq','volume','change','tradeCounts'])$(id).textContent='—'}finally{$('refresh').disabled=false;feedback();estimate()}}
+$('refresh').onclick=refresh;
+let marketTimer;
+function resumeMarket(){
+  clearInterval(marketTimer);
+  if(document.hidden)return;
+  refresh();
+  marketTimer=setInterval(()=>{if(!document.hidden)refresh()},30000);
+}
+document.addEventListener('visibilitychange',resumeMarket);
+window.addEventListener('pageshow',event=>{if(event.persisted)resumeMarket()});
+resumeMarket();
+
 document.addEventListener('DOMContentLoaded',()=>{const tg=window.Telegram?.WebApp;if(!tg?.initData)return;tg.ready();tg.expand();for(const a of links)a.onclick=e=>{e.preventDefault();if(a.hostname==='t.me')tg.openTelegramLink(a.href);else tg.openLink(a.href)}});
 
 const tasks=[
