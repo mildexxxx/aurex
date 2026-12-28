@@ -137,15 +137,27 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <p id="memberNext"></p>
 <a id="memberBot" href="https://t.me/AUREX_Ecosystem_bot" data-ru="Открыть бота ↗">Open bot ↗</a>
 <button id="memberBoard" class="primary" hidden data-ru="К рейтингу">Go to leaderboard</button>
-<button id="teamOpen" data-ru="Командный зачёт">Team challenge</button> <button id="goSeason" data-ru="Задача сезона">Season puzzle</button> <button id="memberDemo" data-ru="Симулятор аирдропа">Airdrop simulator</button>
+<button id="openPlayer" data-ru="Моя карточка">My card</button> <button id="teamOpen" data-ru="Командный зачёт">Team challenge</button> <button id="goSeason" data-ru="Задача сезона">Season puzzle</button> <button id="memberDemo" data-ru="Симулятор аирдропа">Airdrop simulator</button>
 </article>
-<article id="reviewLab"></article><article id="missions">
+<article id="playerCard">
+<h2 data-ru="Моя карточка">My card</h2>
+<canvas id="playerImage" width="1080" height="720" style="width:100%;height:auto;border-radius:16px;display:block;margin:14px 0"></canvas>
+<p id="playerText"></p>
+<a class="primary" id="playerSave" download="AUREX-card.png" data-ru="Сохранить PNG">Save PNG</a>
+<button id="playerLeague" data-ru="Команды сезона">Season teams</button>
+<small style="display:block;margin-top:12px" data-ru="На карточке только результаты обучения на этом устройстве. В ней нет имени, адреса кошелька или Telegram ID.">Only learning results from this device appear on the card. It contains no name, wallet address or Telegram ID.</small>
+</article><article id="reviewLab"></article><article id="missions">
 <div class="row"><b class="kicker" data-ru="Практика">Practice</b><b id="stepsTotal"></b></div>
 <h2 data-ru="Три учебные цели">Three learning goals</h2>
 <div id="missionList"></div>
 <small data-ru="Прогресс на этом устройстве. Задания не дают права на токены.">Progress on this device. Tasks do not grant token eligibility.</small>
 </article>
-<article id="friends">
+<article id="league">
+<h2 data-ru="Команды сезона">Season teams</h2>
+<small data-ru="Сумма баллов участников из топ-20 месяца. Команда определяется автоматически по псевдониму в рейтинге. Локальные приглашения не влияют на счёт.">Points from the monthly top 20, grouped automatically by leaderboard alias. Local invitations do not affect scores.</small>
+<p id="leagueNote" role="status"></p><div id="leagueRows"></div>
+<button id="leagueGo" data-ru="К задаче сезона">Season puzzle</button>
+</article><article id="friends">
 <div class="row"><b class="kicker" data-ru="Приглашения">Invitations</b><b id="replyCount"></b></div>
 <h2 data-ru="Решайте вместе">Learn together</h2>
 <div id="teamMonth">
@@ -393,6 +405,7 @@ $('courseLink').onclick=goCourse;
 $('todayGo').onclick=$('openDay').onclick=()=>{show('learn');window.scrollTo(0,0)};
 let drawClub=()=>{};
 function renderDaily(){
+ paintCard();
  drawClub();
  const day=shownDay=moscowDay(),done=wins.has(day),q=challenge(day);
  let streak=0,recordDays=0,run=0,prev;
@@ -662,6 +675,7 @@ function seasonRound(day){
  ][day%7]
 }
 function renderSeason(){
+ showLeague();
  const day=moscowDay(),q=seasonRound(day),right=(day+Math.floor(day/7))%3;
  const data=seasonData?.day===day?seasonData:null,busy=remoteState==='busy';
  if(pickDay!==day){pickDay=day;pick=-1;seasonError=false}
@@ -826,4 +840,64 @@ function startReview(){
  return i=>{mark(i,1);open(-1)}
 }
 const queueReview=startReview();
+function leagueFor(name){
+ let n=0;
+ for(const ch of name)n=(n*31+ch.codePointAt(0))%65521;
+ return n%3
+}
+function showLeague(){
+ const rows=$('leagueRows'),note=$('leagueNote'),teams=['Nova','Orbit','Pulse'];
+ rows.replaceChildren();
+ const data=seasonData?.day===moscowDay()?seasonData:null;
+ if(!signed||remoteState!=='ok'||!Array.isArray(data?.rows)){
+ note.textContent=remoteState==='busy'?t('Refreshing…','Обновление…'):remoteState==='error'?t('Refresh the season standings to try again.','Обновите рейтинг сезона и попробуйте снова.'):t('Open the season puzzle in Telegram and sign in to load team scores.','Откройте задачу сезона в Telegram и войдите, чтобы увидеть счёт команд.');
+ return}
+ const totals=teams.map((name,i)=>({name,i,points:0,count:0})),seen=new Set();
+ for(const row of data.rows.slice(0,20)){
+ if(typeof row?.name!=='string'||!row.name||seen.has(row.name)||!Number.isSafeInteger(row.points)||row.points<0)continue;
+ seen.add(row.name);const team=totals[leagueFor(row.name)];team.points+=row.points;team.count++;
+ }
+ if(!seen.size){note.textContent=t('No scores this month yet.','В этом месяце пока нет результатов.');return}
+ const mine=record?.name?leagueFor(record.name):-1;
+ note.textContent=(mine>=0?t('Your team · ','Ваша команда · ')+teams[mine]+' · ':'')+t('Players counted: ','Учтено участников: ')+seen.size;
+ totals.sort((a,b)=>b.points-a.points);
+ for(const team of totals){
+ const box=document.createElement('div'),label=document.createElement('div'),score=document.createElement('b'),meter=document.createElement('progress');
+ box.style.cssText='padding:12px 0';label.className='row';
+ const place=1+totals.findIndex(x=>x.points===team.points);
+ label.append((team.count?place+'. ':'')+team.name+' ('+team.count+')');
+ score.textContent=team.points+t(' pts',' б.');label.append(score);
+ meter.max=Math.max(1,totals[0].points);meter.value=team.points;meter.setAttribute('aria-label',team.name);meter.style.width='100%';
+ if(team.i===mine)label.style.color='#80f0d6';
+ box.append(label,meter);rows.append(box)
+ }
+}
+function paintCard(){
+ const canvas=$('playerImage'),save=$('playerSave'),today=moscowDay();
+ let streak=0;
+ for(let d=today-(wins.has(today)?0:1);wins.has(d);d--)streak++;
+ const stats=[[best+' / 6',t('Course best','Рекорд курса')],[wins.size,t('Daily wins','Решено задач дня')],[streak,t('Day streak','Дней подряд')]];
+ $('playerText').textContent=stats.map(([v,label])=>label+' · '+v).join('   /   ');
+ save.hidden=true;save.removeAttribute('href');
+ try{
+ const c=canvas.getContext('2d');if(!c)throw Error();
+ const g=c.createLinearGradient(0,0,1080,720);g.addColorStop(0,'#241940');g.addColorStop(0.6,'#10142b');g.addColorStop(1,'#123436');c.fillStyle=g;c.fillRect(0,0,1080,720);
+ for(let i=0;i<12;i++){c.beginPath();c.ellipse(880,186,320,84+i*6,-.75+i*.08,0,2*Math.PI);c.strokeStyle=i===5?'#87f5dc':'#9984ed70';c.lineWidth=3;c.stroke()}
+ function label(txt,x,y,size,color){c.font='bold '+size+'px sans-serif';c.fillStyle=color;c.fillText(String(txt),x,y,600)}
+ label('AUREX',62,94,44,'#fff');
+ label(t('Learning progress','Мой прогресс'),62,239,57,'#eee9ff');
+ label((best*10+wins.size*20)+' XP',60,365,100,'#88f4da');
+ c.fillStyle='#afa2ee66';c.fillRect(64,425,952,2);
+ stats.forEach(([v,title],i)=>{const x=64+320*i;label(v,x,527,54,'#fff');label(title,x,579,25,'#c8c2e3')});
+ label(t('Local results','На устройстве')+'   /   '+new Date(today*dayMs).toISOString().slice(0,10),64,668,24,'#afaec9');
+ save.href=canvas.toDataURL('image/png');save.hidden=false;canvas.hidden=false;
+ }catch{canvas.hidden=true;canvas.style.display='none'}
+}
+$('leagueGo').onclick=()=>{show('learn');$('season').scrollIntoView({block:'start'})};
+$('playerLeague').onclick=()=>{show('profile');$('league').scrollIntoView({block:'start'})};
+$('openPlayer').onclick=()=>{show('profile');$('playerCard').scrollIntoView({block:'start'})};
+$('lang').addEventListener('click',paintCard);
+paintCard();showLeague();
+if(initial==='card')$('openPlayer').click();
+if(initial==='league')$('playerLeague').click();
 </script></body></html>
