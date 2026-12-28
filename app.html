@@ -285,7 +285,7 @@ function uiPreference(name,allowed,fallback){
 function rememberUI(name,value){
   try{localStorage.setItem('aurx.ui.'+name,value)}catch{}
 }
-let ru=uiPreference('language',['en','ru'],navigator.language.startsWith('ru')?'ru':'en')==='ru',price=null,state='load';
+let ru=uiPreference('language',['en','ru'],navigator.language.startsWith('ru')?'ru':'en')==='ru',price=null,state='load',lastMarket=null;
 const t=(en,r)=>ru?r:en;
 for(const n of document.querySelectorAll('[data-ru]'))n.dataset.en=n.textContent;
 function show(tab){for(const b of document.querySelectorAll('[data-tab]')){const active=b.dataset.tab===tab;b.setAttribute('aria-pressed',active);$(b.dataset.tab).hidden=!active}}
@@ -311,7 +311,7 @@ else{
  $('compareBox').hidden=false;
  out.textContent=t('Different mint. First mismatch at position '+first+'. Differences: '+count+'.','Другой адрес. Первое отличие на позиции '+first+'. Всего отличий: '+count+'.');
 }
-$('status').textContent=state==='load'?t('Loading…','Загрузка…'):state==='ok'?marketSource+t(' · fetched ',' · получено в ')+marketTime:t('Data unavailable. Try again or open the chart.','Данные недоступны. Повторите запрос или откройте график.');
+$('status').textContent=state==='load'?t('Loading…','Загрузка…'):state==='ok'?marketSource+t(' · fetched ',' · получено в ')+marketTime:state==='stale'?t('Live refresh unavailable · showing last verified data from '+marketTime+'.','Нет свежего ответа · показаны последние проверенные данные от '+marketTime+'.'):t('Data unavailable. Try again or open the chart.','Данные недоступны. Повторите запрос или откройте график.');
 }
 function localize(){document.documentElement.lang=ru?'ru':'en';$('lang').textContent=ru?'EN':'RU';for(const n of document.querySelectorAll('[data-ru]'))n.textContent=n.dataset[ru?'ru':'en'];feedback()}
 $('lang').onclick=()=>{ru=!ru;rememberUI('language',ru?'ru':'en');localize()};localize();
@@ -417,17 +417,41 @@ for(const btn of document.querySelectorAll('#marketRanges button'))btn.onclick=(
 };
 $('lang').addEventListener('click',drawWindow);
 drawWindow();
+const maxStaleMs=5*60*1000;
 async function refresh(){
 if($('refresh').disabled)return;
 $('refresh').disabled=true;
 try{
-
 const p=await readMarket();
 if(!p||!(+p.priceUsd>0)||!Number.isFinite(+p.priceUsd))throw Error();
-price=+p.priceUsd;$('price').textContent=money(price);$('liq').textContent=money(p.liquidity?.usd);marketData=p;drawWindow();
-
-state='ok'
-}catch{state='err';price=null;reserves=null;marketData=null;drawWindow();for(const id of ['price','liq','volume','change','tradeCounts'])$(id).textContent='—'}finally{$('refresh').disabled=false;feedback();estimate()}}
+price=+p.priceUsd;
+$('price').textContent=money(price);
+$('liq').textContent=money(p.liquidity?.usd);
+marketData=p;
+lastMarket={price,liquidity:p.liquidity?.usd,reserves:reserves?{...reserves}:null,marketData:p,source:marketSource,time:marketTime,fetchedAt:Date.now()};
+drawWindow();
+state='ok';
+}catch{
+const age=lastMarket?Date.now()-lastMarket.fetchedAt:Infinity;
+if(lastMarket&&age<=maxStaleMs){
+ price=lastMarket.price;
+ reserves=lastMarket.reserves?{...lastMarket.reserves}:null;
+ marketData=lastMarket.marketData;
+ marketSource=lastMarket.source;
+ marketTime=lastMarket.time;
+ $('price').textContent=money(price);
+ $('liq').textContent=money(lastMarket.liquidity);
+ state='stale';
+ drawWindow();
+}else{
+ state='err';
+ price=null;
+ reserves=null;
+ marketData=null;
+ drawWindow();
+ for(const id of ['price','liq','volume','change','tradeCounts'])$(id).textContent='—';
+}
+}finally{$('refresh').disabled=false;feedback();estimate()}}
 $('refresh').onclick=refresh;
 let marketTimer;
 function resumeMarket(){
