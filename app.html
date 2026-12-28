@@ -314,7 +314,7 @@ else{
 }
 $('status').textContent=state==='load'?t('Loading…','Загрузка…'):state==='ok'?marketSource+t(' · fetched ',' · получено в ')+marketTime:state==='stale'?t('Live refresh unavailable · showing last verified data from '+marketTime+'.','Нет свежего ответа · показаны последние проверенные данные от '+marketTime+'.'):t('Data unavailable. Try again or open the chart.','Данные недоступны. Повторите запрос или откройте график.');
 }
-function localize(){document.documentElement.lang=ru?'ru':'en';$('lang').textContent=ru?'EN':'RU';$('lang').setAttribute('aria-label',ru?'Switch to English':'Переключить на русский');for(const n of document.querySelectorAll('[data-ru]'))n.textContent=n.dataset[ru?'ru':'en'];$('candidate').placeholder=ru?'Адрес mint':'Mint';feedback();estimate()}
+function localize(){document.documentElement.lang=ru?'ru':'en';$('lang').textContent=ru?'EN':'RU';$('lang').setAttribute('aria-label',ru?'Switch to English':'Переключить на русский');for(const n of document.querySelectorAll('[data-ru]'))n.textContent=n.dataset[ru?'ru':'en'];$('candidate').placeholder=ru?'Адрес mint':'Mint';feedback()}
 $('lang').onclick=()=>{ru=!ru;rememberUI('language',ru?'ru':'en');localize()};localize();
 $('candidate').oninput=feedback;
 $('resetCheck').onclick=()=>{$('candidate').value='';$('shareState').textContent='';feedback();$('candidate').focus()};
