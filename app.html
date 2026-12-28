@@ -71,6 +71,19 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 #teamAwards b{display:block;margin-bottom:4px;font-size:16px}
 #teamAwards .earned{background:#153638;color:#94f4da}
 #teamGoal{font-size:14px;margin:12px 0}
+</style><style>
+#weekGoal{margin:16px 0;padding:16px;background:linear-gradient(120deg,#241d42,#141c31);border:1px solid #44385e;border-radius:18px}
+#weekGoal .targets{display:flex;gap:8px;margin:12px 0}
+#weekGoal button{flex:1;width:auto;margin:0;min-height:44px}
+#weekGoal button[aria-pressed=true]{background:#a2f0dd;color:#102426}
+#weekGoal progress{width:100%;accent-color:#81efd6}
+#leagueRows details{padding:10px 0;margin:4px 0;border-bottom:1px solid #423651}
+#leagueRows summary{cursor:pointer;list-style-position:inside}
+#leagueRows summary b{float:right}
+#leagueRows .teamPerson{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #ffffff15;padding:10px 0;overflow-wrap:anywhere}
+#leagueRows .teamPerson b{white-space:nowrap}
+#leagueRows progress{height:8px;margin:10px 0;width:100%}
+#leagueMine{border-left:3px solid #80f0d6;padding:8px 12px;background:#80f0d60d}
 </style></head><body><main>
 <header><img src="AURX.png" alt="" width="44" height="44"><b>AUREX</b><span id="version">2.0</span><button id="lang">RU</button></header>
 <nav><button data-tab="market" data-ru="Рынок">Market</button><button data-tab="check" data-ru="Сверка">Verify</button><button data-tab="learn" data-ru="Уроки">Learn</button><button data-tab="profile" data-ru="Профиль">Profile</button></nav>
@@ -103,6 +116,12 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <section id="learn" hidden><article id="daily"><div hidden id="replyPanel"><p id="replyIntro"></p><div class="row" id="replyActions" hidden><a id="replyTG" target="_blank" rel="noopener noreferrer" data-ru="Ответить в Telegram ↗">Reply via Telegram ↗</a><button id="copyReply" data-ru="Копировать ответ">Copy result link</button></div><p role="status" id="replyNote"></p></div>
 <div class="row"><span class="kicker" data-ru="Задача дня">Daily challenge</span><b id="streak"></b></div>
 <div id="week"></div>
+<div id="weekGoal">
+<div class="row"><b data-ru="Цель на 7 дней">7-day goal</b><b id="goalScore"></b></div>
+<small data-ru="Считаем дни с решённой задачей за последние 7 дней, включая сегодня по Москве.">Days with a solved daily challenge over the past seven days, including today in Moscow.</small>
+<div class="targets"><button data-target="3" data-ru="3 дня">3 days</button><button data-target="5" data-ru="5 дней">5 days</button><button data-target="7" data-ru="7 дней">7 days</button></div>
+<progress id="goalMeter" aria-labelledby="goalScore"></progress><p id="goalHint" role="status"></p>
+</div>
 <div class="row"><small id="dayTheme"></small><b id="dayPrize" style="color:#a1f2d9"></b></div>
 <h2 id="dailyQ"></h2><div id="dailyOptions"></div>
 <p id="dailyMsg" role="status"></p><small id="dailyTime"></small>
@@ -155,7 +174,9 @@ nav{flex-wrap:nowrap}nav button{font-size:clamp(12px,3.6vw,14px);padding:12px 2p
 <article id="league">
 <h2 data-ru="Команды сезона">Season teams</h2>
 <small data-ru="Сумма баллов участников из топ-20 месяца. Команда определяется автоматически по псевдониму в рейтинге. Локальные приглашения не влияют на счёт.">Points from the monthly top 20, grouped automatically by leaderboard alias. Local invitations do not affect scores.</small>
-<p id="leagueNote" role="status"></p><div id="leagueRows"></div>
+<p id="leagueNote" role="status"></p><p id="leagueMine" hidden></p><div id="leagueRows"></div>
+<a id="leagueBot" href="https://t.me/AUREX_Ecosystem_bot" data-ru="Открыть бота в Telegram ↗">Open Telegram bot ↗</a>
+<button id="leagueRefresh" hidden></button>
 <button id="leagueGo" data-ru="К задаче сезона">Season puzzle</button>
 </article><article id="friends">
 <div class="row"><b class="kicker" data-ru="Приглашения">Invitations</b><b id="replyCount"></b></div>
@@ -404,7 +425,28 @@ function goCourse(){show('learn');$('practice').scrollIntoView({block:'start'})}
 $('courseLink').onclick=goCourse;
 $('todayGo').onclick=$('openDay').onclick=()=>{show('learn');window.scrollTo(0,0)};
 let drawClub=()=>{};
+function weeklyGoal(day){
+ const menu=$('weekGoal').querySelectorAll('button');
+ let target=Number($('weekGoal').dataset.choice);
+ if(![3,5,7].includes(target)){
+  try{target=Number(localStorage.getItem('aurx.weekGoal.v1'))}catch{}
+  if(![3,5,7].includes(target))target=3;
+ }
+ let total=0;
+ for(let i=0;i<7;i++)if(wins.has(day-i))total++;
+ for(const b of menu){
+  b.setAttribute('aria-pressed',String(Number(b.dataset.target)===target));
+  b.onclick=()=>{ $('weekGoal').dataset.choice=b.dataset.target;
+   try{localStorage.setItem('aurx.weekGoal.v1',b.dataset.target)}catch{}
+   weeklyGoal(moscowDay())
+  }
+ }
+ $('goalScore').textContent=total+' / '+target;
+ $('goalMeter').max=target;$('goalMeter').value=Math.min(total,target);
+ $('goalHint').textContent=total>=target?t('Goal reached ✓','Цель достигнута ✓'):t('Days left to reach your goal: ','До цели осталось дней: ')+(target-total)+(wins.has(day)?t(' · Today is complete',' · Сегодня уже решено'):t(' · Try today’s challenge',' · Решите задачу дня'));
+}
 function renderDaily(){
+ weeklyGoal(moscowDay());
  paintCard();
  drawClub();
  const day=shownDay=moscowDay(),done=wins.has(day),q=challenge(day);
@@ -847,29 +889,53 @@ function leagueFor(name){
 }
 function showLeague(){
  const rows=$('leagueRows'),note=$('leagueNote'),teams=['Nova','Orbit','Pulse'];
+ const expanded=new Set([...rows.querySelectorAll('details[open]')].map(el=>el.dataset.team));
  rows.replaceChildren();
+ const own=$('leagueMine'),refreshButton=$('leagueRefresh');
+ own.hidden=true;own.textContent='';
+ $('leagueBot').hidden=!!sdk;refreshButton.hidden=!sdk;
+ refreshButton.disabled=remoteState==='busy';
+ refreshButton.textContent=signed?t('Refresh scores','Обновить баллы'):t('Sign in with Telegram','Войти через Telegram');
+ refreshButton.onclick=()=>account('read');
  const data=seasonData?.day===moscowDay()?seasonData:null;
  if(!signed||remoteState!=='ok'||!Array.isArray(data?.rows)){
  note.textContent=remoteState==='busy'?t('Refreshing…','Обновление…'):remoteState==='error'?t('Refresh the season standings to try again.','Обновите рейтинг сезона и попробуйте снова.'):t('Open the season puzzle in Telegram and sign in to load team scores.','Откройте задачу сезона в Telegram и войдите, чтобы увидеть счёт команд.');
  return}
- const totals=teams.map((name,i)=>({name,i,points:0,count:0})),seen=new Set();
+ const totals=teams.map((name,i)=>({name,i,points:0,count:0,members:[]})),seen=new Set();
  for(const row of data.rows.slice(0,20)){
  if(typeof row?.name!=='string'||!row.name||seen.has(row.name)||!Number.isSafeInteger(row.points)||row.points<0)continue;
- seen.add(row.name);const team=totals[leagueFor(row.name)];team.points+=row.points;team.count++;
+ seen.add(row.name);const team=totals[leagueFor(row.name)];team.points+=row.points;team.count++;team.members.push(row);
  }
  if(!seen.size){note.textContent=t('No scores this month yet.','В этом месяце пока нет результатов.');return}
  const mine=record?.name?leagueFor(record.name):-1;
  note.textContent=(mine>=0?t('Your team · ','Ваша команда · ')+teams[mine]+' · ':'')+t('Players counted: ','Учтено участников: ')+seen.size;
  totals.sort((a,b)=>b.points-a.points);
+ if(mine>=0){
+  const team=totals.find(x=>x.i===mine),me=team.members.find(x=>x.name===record.name);
+  own.hidden=false;
+  own.textContent=me?t('Your contribution · ','Ваш вклад · ')+me.points+t(' of ',' из ')+team.points+t(' pts',' б.')+(team.points?' ('+Math.round(me.points/team.points*100)+'%)':''):t('Your score is outside the current top 20 and is not counted here.','Вашего результата нет в текущем топ-20. Он пока не входит в командный счёт.');
+ }
+ const active=totals.filter(x=>x.count);
  for(const team of totals){
- const box=document.createElement('div'),label=document.createElement('div'),score=document.createElement('b'),meter=document.createElement('progress');
- box.style.cssText='padding:12px 0';label.className='row';
- const place=1+totals.findIndex(x=>x.points===team.points);
- label.append((team.count?place+'. ':'')+team.name+' ('+team.count+')');
- score.textContent=team.points+t(' pts',' б.');label.append(score);
- meter.max=Math.max(1,totals[0].points);meter.value=team.points;meter.setAttribute('aria-label',team.name);meter.style.width='100%';
- if(team.i===mine)label.style.color='#80f0d6';
- box.append(label,meter);rows.append(box)
+  const box=document.createElement('details'),label=document.createElement('summary'),score=document.createElement('b'),meter=document.createElement('progress');
+  box.dataset.team=team.name;box.open=expanded.has(team.name);
+  const place=1+active.findIndex(x=>x.points===team.points);
+  label.append((team.count?place+'. ':'')+team.name+' ('+team.count+')');
+  score.textContent=team.points+t(' pts',' б.');label.append(score);
+  meter.max=Math.max(1,totals[0].points);meter.value=team.points;meter.setAttribute('aria-label',team.name);
+  meter.style.accentColor=['#bfa4ff','#80f0d6','#ffb68c'][team.i];
+  if(team.i===mine)label.style.color='#80f0d6';
+  const gap=totals[0].points-team.points,caption=document.createElement('small');
+  caption.textContent=!team.count?t('No players in the top 20','Нет игроков в топ-20'):gap?t('Points behind leader: ','Отставание от лидера в баллах: ')+gap:active.filter(x=>x.points===team.points).length>1?t('Joint leader','Делит первое место'):t('In the lead','Первое место');
+  label.append(document.createElement('br'),meter,document.createElement('br'),caption);box.append(label);
+  for(const player of team.members.sort((a,b)=>b.points-a.points)){
+   const line=document.createElement('div'),points=document.createElement('b');
+   line.className='teamPerson';const you=player.name===record?.name;
+   line.append(player.name+(you?t(' (you)',' (вы)'):''));
+   if(you)line.style.color='#80f0d6';
+   points.textContent=player.points+t(' pts',' б.');line.append(points);box.append(line)
+  }
+  rows.append(box)
  }
 }
 function paintCard(){
@@ -900,4 +966,5 @@ $('lang').addEventListener('click',paintCard);
 paintCard();showLeague();
 if(initial==='card')$('openPlayer').click();
 if(initial==='league')$('playerLeague').click();
+if(initial==='goal'){show('learn');$('weekGoal').scrollIntoView({block:'center'})}
 </script></body></html>
