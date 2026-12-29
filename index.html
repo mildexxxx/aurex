@@ -11,7 +11,7 @@ body{background:radial-gradient(ellipse at 80% 0%,#24143e 0%,#090810 38%);backgr
 <a href="https://www.geckoterminal.com/solana/pools/4AJ3WYnVDcAUXAeNqWdouqLdhQks1aaMNDA26w6w7TgR" rel="noopener noreferrer" target="_blank">GeckoTerminal ↗</a></div>
 <p data-ru="Сверяйте полный адрес токена в сети Solana. У разных токенов может быть одинаковый тикер.">Compare the full Solana mint address. Different tokens can share a ticker.</p>
 <a class="cta secondary" href="app.html?tab=check" data-ru="Сверить адрес">Verify mint</a></article></section><section id="news"><div class="tag">07 / PROJECT JOURNAL</div><h2 data-ru="Новости проекта">Project journal</h2><div class="grid"><article class="card"><h3 data-ru="Токен выпущен">Token issued</h3><p data-ru="AURX создан в сети Solana. Торговая пара Raydium запущена.">AURX issued on Solana; Raydium pair launched.</p></article><article class="card"><h3 data-ru="Портал в разработке">Portal in development</h3><p data-ru="Тестируем интерфейс кошелька и платёжные ссылки. Публичный запуск ещё не состоялся.">Wallet interface and payment links are being tested. Public launch is pending.</p></article></div></section></main><footer>AUREX / AURX · <span data-ru="Информационный сайт. Не обещание доходности.">Informational website. No promise of returns.</span> · <a href="https://t.me/AUREX_Ecosystem" target="_blank" rel="noopener noreferrer">Telegram</a> · <a href="https://x.com/AUREX_Ecosyste">X</a> · <a href="https://t.me/AUREX_Ecosystem_bot">AUREX Assistant</a></footer></html><script>let ru=false;const nodes=[...document.querySelectorAll('[data-ru]')];nodes.forEach(n=>n.dataset.en=n.textContent);document.querySelector('#lang').onclick=()=>{ru=!ru;document.documentElement.lang=ru?'ru':'en';nodes.forEach(n=>n.textContent=n.dataset[ru?'ru':'en']);const lang=document.querySelector('#lang');lang.textContent=ru?'EN':'RU';lang.setAttribute('aria-label',ru?'Переключить на английский':'Switch to Russian');document.querySelector('nav').setAttribute('aria-label',ru?'Основная навигация':'Primary navigation')};document.querySelector('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.querySelector('#mint').textContent);alert(ru?'Адрес скопирован':'Address copied')}catch{let r=document.createRange();r.selectNodeContents(document.querySelector('#mint'));getSelection().removeAllRanges();getSelection().addRange(r);alert(ru?'Скопируйте выделенный адрес':'Copy the selected address')}};
-const mint=document.querySelector('#mint').textContent.trim();const $=id=>document.getElementById(id);let marketState='loading';function status(){const msg={loading:['Loading public market data…','Загрузка публичных данных…'],ok:[marketSource+' · fetched '+marketTime,marketSource+' · получено в '+marketTime],error:['Market data unavailable. Open the external chart.','Данные недоступны. Откройте внешний график.']}[marketState];$('status').textContent=msg[ru?1:0]}const oldLang=$('lang').onclick;$('lang').onclick=()=>{oldLang();status()};const aurxPool='4AJ3WYnVDcAUXAeNqWdouqLdhQks1aaMNDA26w6w7TgR', wrappedSol='So11111111111111111111111111111111111111112';
+const mint=document.querySelector('#mint').textContent.trim();const $=id=>document.getElementById(id);let marketState='loading';function status(){const msg={loading:['Loading public market data…','Загрузка публичных данных…'],ok:[marketSource+' · fetched '+marketTime,marketSource+' · получено в '+marketTime],stale:['Live refresh unavailable · showing last verified data from '+marketTime+'.','Нет свежего ответа · показаны последние проверенные данные от '+marketTime+'.'],error:['Market data unavailable. Open the external chart.','Данные недоступны. Откройте внешний график.']}[marketState];$('status').textContent=msg[ru?1:0]}const oldLang=$('lang').onclick;$('lang').onclick=()=>{oldLang();status()};const aurxPool='4AJ3WYnVDcAUXAeNqWdouqLdhQks1aaMNDA26w6w7TgR', wrappedSol='So11111111111111111111111111111111111111112';
 let marketSource='', marketTime='';
 async function readMarket(){
   async function request(url){
@@ -50,12 +50,28 @@ async function readMarket(){
     return snapshot('Raydium',solUsd/pool.price,pool.tvl,pool.day?.volume,null);
   }
 }
+const maxStaleMs=5*60*1000;
+let lastMarket=null;
 async function market(){
 if($('refresh').disabled)return;
 $('refresh').disabled=true;
 try{
 const p=await readMarket();
-if(!p)throw Error();const usd=n=>n==null?'—':'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:12});$('price').textContent=usd(p.priceUsd);$('liq').textContent=usd(p.liquidity?.usd);$('vol').textContent=usd(p.volume?.h24);$('change').textContent=p.priceChange?.h24==null?'—':p.priceChange.h24+'%';marketState='ok'}catch{marketState='error';for(const id of ['price','liq','vol','change','tradeCounts'])$(id).textContent='—'}$('refresh').disabled=false;status()}$('refresh').onclick=market;
+if(!p)throw Error();
+const usd=n=>n==null?'—':String.fromCharCode(36)+Number(n).toLocaleString('en-US',{maximumFractionDigits:12});
+$('price').textContent=usd(p.priceUsd);$('liq').textContent=usd(p.liquidity?.usd);$('vol').textContent=usd(p.volume?.h24);$('change').textContent=p.priceChange?.h24==null?'—':p.priceChange.h24+'%';
+lastMarket={...p,fetchedAt:Date.now()};marketState='ok'
+}catch{
+if(lastMarket&&Date.now()-lastMarket.fetchedAt<=maxStaleMs){
+ const usd=n=>n==null?'—':String.fromCharCode(36)+Number(n).toLocaleString('en-US',{maximumFractionDigits:12});
+ $('price').textContent=usd(lastMarket.priceUsd);$('liq').textContent=usd(lastMarket.liquidity?.usd);$('vol').textContent=usd(lastMarket.volume?.h24);$('change').textContent=lastMarket.priceChange?.h24==null?'—':lastMarket.priceChange.h24+'%';
+ marketState='stale';
+}else{
+ marketState='error';
+ for(const id of ['price','liq','vol','change','tradeCounts'])$(id).textContent='—'
+}
+}
+$('refresh').disabled=false;status()}$('refresh').onclick=market;
 let marketTimer;
 function resumeMarket(){
   clearInterval(marketTimer);
