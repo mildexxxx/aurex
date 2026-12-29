@@ -600,8 +600,28 @@ function renderDaily(){
  }
 }
 function checkDate(){if(moscowDay()!==shownDay){tried=-1;renderProfile();renderSeason()}}
-setInterval(checkDate,15000);document.addEventListener('visibilitychange',checkDate);
-window.addEventListener('storage',e=>{if(e.key===dayKey){wins=readDays();renderProfile()}});
+let dateTimer;
+function resumeDateClock(){
+ clearInterval(dateTimer);
+ if(document.hidden){dateTimer=null;return}
+ checkDate();
+ dateTimer=setInterval(checkDate,15000);
+}
+document.addEventListener('visibilitychange',resumeDateClock);
+window.addEventListener('pageshow',event=>{if(event.persisted)resumeDateClock()});
+resumeDateClock();
+window.addEventListener('storage',e=>{
+ if(e.key===dayKey){wins=readDays();renderProfile()}
+ if(e.key===key){
+  const n=Number(e.newValue);
+  if(Number.isInteger(n)&&n>=0&&n<=tasks.length&&n!==completed){completed=n;best=Math.max(best,n);practice()}
+ }
+ if(e.key==='aurx.best'){
+  const n=Number(e.newValue);
+  if(Number.isInteger(n)&&n>=0&&n<=tasks.length&&n!==best){best=n;renderProfile()}
+ }
+ if(e.key==='aurx.nickname'){alias=(e.newValue||'').slice(0,24);renderProfile()}
+});
 
 
 function renderProfile(){
