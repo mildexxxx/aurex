@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to verify a Solana token mint | AUREX Learn</title>
+<meta name="description" content="A practical beginner's guide to identifying Solana tokens by mint address, understanding authorities and reading liquidity pool data without connecting a wallet.">
+<link rel="canonical" href="https://mildexxxx.github.io/aurex/solana-token-checklist.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AUREX">
+<meta property="og:title" content="How to verify a Solana token mint">
+<meta property="og:description" content="A practical checklist from AUREX Learn for identifying Solana tokens and reading public data.">
+<meta property="og:url" content="https://mildexxxx.github.io/aurex/solana-token-checklist.html">
+<meta property="og:image" content="https://mildexxxx.github.io/aurex/AURX.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@AUREX_Ecosyste">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to verify a Solana token mint","description":"An introductory checklist for token identity, authorities and liquidity pool data.","datePublished":"2026-12-31","inLanguage":["en","ru"],"mainEntityOfPage":"https://mildexxxx.github.io/aurex/solana-token-checklist.html","publisher":{"@type":"Organization","name":"AUREX","url":"https://mildexxxx.github.io/aurex/","logo":{"@type":"ImageObject","url":"https://mildexxxx.github.io/aurex/AURX.png"}}}</script>
+<style>
+:root{color-scheme:dark;--bg:#090810;--surface:#14111e;--line:#302544;--muted:#bcb5ce;--accent:#c4b5fd;--white:#f5f2ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#20123c 0,transparent 42%),var(--bg);color:var(--white);font:17px/1.65 system-ui,-apple-system,sans-serif}a{color:var(--accent);text-underline-offset:3px}a:focus-visible{outline:2px solid #fff;outline-offset:4px}header,main,footer{max-width:900px;margin:auto;padding:20px 24px}header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.brand{font-weight:750;letter-spacing:3px;text-decoration:none;color:var(--white);display:inline-flex;align-items:center;gap:9px}.brand img{width:32px;height:32px;border-radius:8px;object-fit:contain}.nav{display:flex;gap:18px;font-size:14px}main{padding-top:48px}h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.04em;line-height:1.06;margin:0 0 20px;max-width:730px}h2{font-size:27px;line-height:1.25;margin:42px 0 14px}h3{font-size:19px;margin:0 0 8px}p{color:var(--muted);margin:0 0 18px}.lede{font-size:20px;max-width:730px}.steps{display:grid;gap:12px;padding:0;list-style:none;counter-reset:step}.steps>li{counter-increment:step;padding:20px 22px 20px 62px;background:var(--surface);border:1px solid var(--line);border-radius:16px;position:relative}.steps>li::before{content:counter(step);position:absolute;left:19px;top:20px;font-weight:700;color:var(--accent);border:1px solid var(--line);border-radius:11px;width:28px;height:28px;text-align:center;line-height:26px}.steps p{margin:0}.cta{display:inline-block;background:#a78bfa;color:#100923;border-radius:12px;font-weight:750;text-decoration:none;padding:12px 18px;margin:6px 12px 6px 0}.note{border-left:3px solid #a78bfa;padding:14px 18px;background:var(--surface);border-radius:0 12px 12px 0;margin:24px 0;color:var(--muted)}.note strong{color:var(--white)}.sources{font-size:15px}.section-ru{margin-top:58px;padding-top:32px;border-top:1px solid var(--line)}footer{border-top:1px solid var(--line);margin-top:24px;color:var(--muted);font-size:14px}ul{padding-left:22px}@media(max-width:480px){header,main,footer{padding-left:18px;padding-right:18px}.steps>li{padding:16px 16px 16px 49px}.steps>li::before{left:12px;top:16px}.lede{font-size:18px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./"><img src="AURX.png" alt="">AUREX</a><nav class="nav" aria-label="Page links"><a href="app.html?tab=learn">Learning app</a><a href="#ru" lang="ru">Русский</a></nav></header>
+<main>
+<article>
+<h1>How to verify a Solana token mint</h1>
+<p class="lede">A token’s name and logo are not enough to identify it. Use this five-step checklist to understand what public Solana records actually tell you.</p>
+<ol class="steps">
+<li><h3>Start with the exact mint</h3><p>A mint is the unique on-chain identifier of a token. Compare the entire address against independently trusted project documentation. Two assets may use the same ticker but have different mints.</p></li>
+<li><h3>Read the mint account</h3><p>In a public blockchain explorer, inspect the token’s decimals, supply and mint authority. A missing mint authority prevents new issuance through the standard mint mechanism; it does not prove that the project is trustworthy.</p></li>
+<li><h3>Understand freeze authority</h3><p>A freeze authority, when configured, can freeze token accounts under the token program’s rules. Its absence is one data point, not an audit or a guarantee of liquidity.</p></li>
+<li><h3>Identify the pool separately</h3><p>A trading pool has its own address and reserves. A mint identifies the asset; a pool identifies a particular market. If several websites display the same pool, do not add their liquidity figures together.</p></li>
+<li><h3>Separate observation from conclusions</h3><p>Liquidity, volume and holder distribution are different metrics. Token accounts are not necessarily unique people. A listing or a price display does not establish safety, approval or future value.</p></li>
+</ol>
+<div class="note"><strong>Never enter a recovery phrase or private key</strong> into a token checker. Public addresses and public blockchain explorers are enough for this exercise.</div>
+<h2>Practise with AUREX Learn</h2>
+<p>Our bilingual learning app has short Solana lessons, daily challenges and a local mint comparison tool. The lessons and public address checker do not require a wallet connection.</p>
+<a class="cta" href="app.html?tab=check">Try the mint checker</a><a href="app.html?tab=learn">Browse lessons →</a>
+<h2 class="sources">Read the primary documentation</h2>
+<ul class="sources"><li><a href="https://solana.com/developers/docs/tokens/basics/create-mint">Solana: token mint accounts</a></li><li><a href="https://solana.com/developers/docs/tokens/basics/create-token-account">Solana: token accounts</a></li><li><a href="https://solana.com/developers/cookbook/tokens/get-token-mint">Solana: retrieving mint details</a></li></ul>
+<section id="ru" class="section-ru" lang="ru">
+<h2>Как проверить mint токена в Solana</h2>
+<p>Название или логотип токена не доказывают его подлинность. Для проверки используйте открытые данные сети.</p>
+<ol class="steps">
+<li><h3>Сравните полный mint</h3><p>Mint — уникальный идентификатор токена. Сопоставьте его полностью с официальной документацией проекта.</p></li>
+<li><h3>Изучите параметры выпуска</h3><p>В обозревателе блокчейна проверьте объём выпуска, число знаков после запятой и полномочия на дополнительный выпуск.</p></li>
+<li><h3>Проверьте полномочия заморозки</h3><p>Наличие или отсутствие freeze authority — отдельная характеристика токена, а не подтверждение его безопасности.</p></li>
+<li><h3>Не путайте mint и пул</h3><p>Пул имеет собственный идентификатор и резервы. Если два сервиса показывают один и тот же пул, его ликвидность нельзя считать дважды.</p></li>
+<li><h3>Не делайте выводов по одной цифре</h3><p>Ликвидность, оборот и распределение токенов — разные данные. Токен-счета не обязательно соответствуют разным людям, а листинг не гарантирует безопасность.</p></li>
+</ol>
+<div class="note"><strong>Никогда не вводите seed-фразу или приватный ключ.</strong> Для проверки достаточно открытого идентификатора токена.</div>
+<a class="cta" href="app.html?tab=check">Проверить mint</a><a href="app.html?tab=learn">Открыть уроки →</a>
+</section>
+</article>
+</main>
+<footer>© AUREX · Educational information only · <a href="./">Project website</a> · <a href="https://t.me/AUREX_Ecosystem">Telegram</a></footer>
+</body></html>
