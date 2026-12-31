@@ -2,7 +2,7 @@
 
 AUREX is a Solana project that helps people learn how to identify tokens and read liquidity pool data. Its bilingual web app offers short lessons, daily challenges and a tool that compares a public mint address with the AURX mint locally.
 
-[Project website](https://mildexxxx.github.io/aurex/) · [Check a mint](https://mildexxxx.github.io/aurex/app.html?tab=check) · [Try a lesson](https://mildexxxx.github.io/aurex/app.html?tab=learn)
+[Project website](https://mildexxxx.github.io/aurex/) · [Check a mint](https://mildexxxx.github.io/aurex/app.html?tab=check) · [Try a lesson](https://mildexxxx.github.io/aurex/app.html?tab=learn) · [Solana token verification guide](https://mildexxxx.github.io/aurex/solana-token-checklist.html)
 
 ## Token identity
 
